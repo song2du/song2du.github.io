@@ -60,9 +60,15 @@ export default async function Home() {
                   {item.href && (
                     <>
                       {" "}
-                      <Link href={item.href} className="text-accent hover:underline">
-                        Read more
-                      </Link>
+                      {item.href.startsWith("http") ? (
+                        <a href={item.href} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                          {item.linkLabel ?? "Read more"}
+                        </a>
+                      ) : (
+                        <Link href={item.href} className="text-accent hover:underline">
+                          {item.linkLabel ?? "Read more"}
+                        </Link>
+                      )}
                     </>
                   )}
                 </span>

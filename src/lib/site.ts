@@ -4,6 +4,7 @@ export type NewsItem = {
   date: string; // "YYYY-MM"
   text: string;
   href?: string;
+  linkLabel?: string; // defaults to "Read more"
 };
 
 export const site = {
@@ -18,9 +19,8 @@ export const site = {
   affiliation: "Research Assistant, HCI Lab",
   bio: [
     "I am an undergraduate student at Gachon University majoring in Computer Engineering and Psychology. I am currently a research assistant at the university's HCI Lab, where I focus on the development and study of *negotiation agents*.",
-    "My question started there. I built a negotiation agent and expected one version to be the best, but it was the one people liked the least. Since then I have been asking why a system with a high score is not always the best one for people.",
-    "My research is driven by the vision of AI for Psychology. My ultimate goal is to design and develop AI agents that foster positive feedback loops within human society.",
-    "I am always open to collaboration and discussions regarding my research or shared visions. Please feel free to reach out.",
+    "That is where my question began. I built a negotiation agent and expected one version to be the best, but it was the one people liked the least. Since then I have been asking why a system with a high score is not always the best one for people.",
+    "I am always happy to talk about research and potential collaborations. Please feel free to reach out.",
   ],
   links: [
     { label: "Email", href: "mailto:song6341@gachon.ac.kr" },
@@ -32,17 +32,23 @@ export const site = {
   news: [
     {
       date: "2026-08",
-      text: "Won 2nd place in the research track at the joint Student Research Symposium of the Department of Computer Engineering and the Department of AI, Gachon University.",
+      text: "Won 2nd place (research track) at the Computer Engineering × AI Student Research Symposium, Gachon University.",
     },
     {
       date: "2026-06",
-      text: "Completed a ten-month term as president of A.ing, an AI academic club at Gachon University.",
+      text: "Completed a ten-month term as president of A.ing, a student AI research group at Gachon University.",
       href: "/blog/club-president-retrospective/",
     },
     {
       date: "2025-12",
       text: "Received the Encouragement Award at the AI Agent Competition (Kakao × KSC 2025).",
       href: "/blog/first-ai-agent-competition/",
+    },
+    {
+      date: "2025-05",
+      text: "Joined the HCI Lab at Gachon University as an undergraduate research assistant, advised by Prof. Ahyoung Choi.",
+      href: "https://sites.google.com/view/hcilab/home",
+      linkLabel: "Lab website",
     },
   ] satisfies NewsItem[] as NewsItem[],
 };
