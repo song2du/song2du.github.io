@@ -4,7 +4,7 @@ import { PublicationItem } from "@/components/publication-item";
 import { ProjectItem } from "@/components/project-item";
 import { SectionTitle } from "@/components/ui";
 import { getPosts, getProjects, getPublications } from "@/lib/content";
-import { site } from "@/lib/site";
+import { site, type NewsItem } from "@/lib/site";
 
 export default async function Home() {
   const [publications, projects, posts] = await Promise.all([getPublications(), getProjects(), getPosts()]);
@@ -52,29 +52,23 @@ export default async function Home() {
         <section>
           <SectionTitle>News</SectionTitle>
           <ul className="space-y-3">
-            {site.news.map((item) => (
-              <li key={item.date + item.text} className="flex gap-4 text-[0.94rem] leading-6">
-                <span className="w-16 shrink-0 tabular-nums text-faint">{item.date.replace("-", ".")}</span>
-                <span>
-                  {item.text}
-                  {item.href && (
-                    <>
-                      {" "}
-                      {item.href.startsWith("http") ? (
-                        <a href={item.href} target="_blank" rel="noreferrer" className="text-accent hover:underline">
-                          {item.linkLabel ?? "Read more"}
-                        </a>
-                      ) : (
-                        <Link href={item.href} className="text-accent hover:underline">
-                          {item.linkLabel ?? "Read more"}
-                        </Link>
-                      )}
-                    </>
-                  )}
-                </span>
-              </li>
+            {site.news.slice(0, NEWS_SHOWN).map((item) => (
+              <NewsRow key={item.date + item.text} item={item} />
             ))}
           </ul>
+          {site.news.length > NEWS_SHOWN && (
+            // Native <details>: no client JS. The toggle hides itself once opened.
+            <details className="group mt-3">
+              <summary className="cursor-pointer list-none text-[0.94rem] text-muted transition-colors hover:text-fg group-open:hidden [&::-webkit-details-marker]:hidden">
+                Show all ({site.news.length})
+              </summary>
+              <ul className="space-y-3">
+                {site.news.slice(NEWS_SHOWN).map((item) => (
+                  <NewsRow key={item.date + item.text} item={item} />
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       )}
 
@@ -107,6 +101,35 @@ export default async function Home() {
         </section>
       )}
     </div>
+  );
+}
+
+// News items shown before the "Show all" toggle.
+const NEWS_SHOWN = 5;
+
+function NewsRow({ item }: { item: NewsItem }) {
+  const label = item.linkLabel ?? "Read more";
+  return (
+    <li className="flex gap-4 text-[0.94rem] leading-6">
+      <span className="w-16 shrink-0 tabular-nums text-faint">{item.date.replace("-", ".")}</span>
+      <span>
+        {item.text}
+        {item.href && (
+          <>
+            {" "}
+            {item.href.startsWith("http") ? (
+              <a href={item.href} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                {label}
+              </a>
+            ) : (
+              <Link href={item.href} className="text-accent hover:underline">
+                {label}
+              </Link>
+            )}
+          </>
+        )}
+      </span>
+    </li>
   );
 }
 

@@ -31,6 +31,12 @@ export const site = {
   // Newest first.
   news: [
     {
+      date: "2026-12",
+      text: "Selected for the 2027 Mitacs Globalink Research Internship to work with Prof. Aaron Tabor at the University of New Brunswick, Canada, on AR for mindfulness.",
+      href: "https://hcilab.github.io/",
+      linkLabel: "Lab website",
+    },
+    {
       date: "2026-08",
       text: "Won 2nd place (research track) at the Computer Engineering × AI Student Research Symposium, Gachon University.",
     },
