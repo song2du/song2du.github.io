@@ -32,7 +32,7 @@ export const site = {
   news: [
     {
       date: "2026-08",
-      text: "Won 2nd place in the research track at the joint Computer Science × AI Student Research Symposium, Gachon University.",
+      text: "Won 2nd place in the research track at the joint Student Research Symposium of the Department of Computer Engineering and the Department of AI, Gachon University.",
     },
     {
       date: "2026-06",
