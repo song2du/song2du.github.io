@@ -34,7 +34,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           {p.draft && <DraftBadge />}
         </h1>
         <p className="mt-4 text-lg leading-7 text-muted">{p.summary}</p>
-        {p.award && <p className="mt-3 font-medium text-accent">{p.award}</p>}
+        {p.award && <p className="mt-3 font-medium text-fg">{p.award}</p>}
         <div className="mt-6 flex flex-col gap-4">
           {p.tags.length > 0 && <TagList tags={p.tags} />}
           <LinkButtons links={p.links} />

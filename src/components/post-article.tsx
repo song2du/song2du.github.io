@@ -28,7 +28,7 @@ export function PostArticle({
         <p className="text-sm text-faint">
           <time dateTime={post.date}>{formatDate(post.date)}</time>
           <span className="mx-1.5">·</span>
-          <Link href={`/blog/?category=${post.category}`} className="hover:text-fg">
+          <Link href={`/blog/?category=${post.category}`} className="hover:text-accent">
             {categoryLabel(post.category)}
           </Link>
           <span className="mx-1.5">·</span>
@@ -47,7 +47,7 @@ export function PostArticle({
               <Link
                 key={tag}
                 href={`/blog/?tag=${encodeURIComponent(tag)}`}
-                className="rounded-full bg-surface px-2.5 py-1 text-xs text-muted transition-colors hover:text-fg"
+                className="rounded-full bg-surface px-2.5 py-1 text-xs text-muted transition-colors hover:text-accent"
               >
                 #{tag}
               </Link>
@@ -103,7 +103,7 @@ function LanguageSwitch({ post, current }: { post: Post; current: Lang }) {
           lang={v.lang}
           aria-current={v.lang === current ? "page" : undefined}
           className={`rounded-md px-3 py-1 transition-colors ${
-            v.lang === current ? "bg-surface font-medium text-fg" : "text-muted hover:text-fg"
+            v.lang === current ? "bg-surface font-medium text-fg" : "text-muted hover:text-accent"
           }`}
         >
           {LANG_LABEL[v.lang]}

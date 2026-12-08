@@ -37,7 +37,7 @@ function Figure({ src, alt, caption, width }: { src: string; alt: string; captio
 function Toggle({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="my-6">
-      <summary className="cursor-pointer select-none text-muted hover:text-fg">{title}</summary>
+      <summary className="cursor-pointer select-none text-muted hover:text-accent">{title}</summary>
       <div className="mt-2">{children}</div>
     </details>
   );

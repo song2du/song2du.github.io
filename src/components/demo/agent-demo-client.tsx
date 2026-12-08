@@ -32,7 +32,7 @@ export function AgentDemoClient({ scenario }: { scenario: DemoScenario }) {
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={`-mb-px border-b-2 px-3 pb-2.5 text-sm transition-colors ${
-                  tab === t.id ? "border-fg font-medium text-fg" : "border-transparent text-muted hover:text-fg"
+                  tab === t.id ? "border-fg font-medium text-fg" : "border-transparent text-muted hover:text-accent"
                 }`}
               >
                 {t.label}

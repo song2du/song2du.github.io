@@ -147,7 +147,7 @@ function Conversation({
         <span className="ml-auto flex gap-3">
           <button
             type="button"
-            className="hover:text-fg disabled:opacity-40"
+            className="hover:text-accent disabled:opacity-40"
             disabled={pending}
             onClick={() => {
               setChat(initialState(live));
@@ -156,7 +156,7 @@ function Conversation({
           >
             Reset
           </button>
-          <button type="button" className="hover:text-fg" onClick={onForgetKey}>
+          <button type="button" className="hover:text-accent" onClick={onForgetKey}>
             Forget key
           </button>
         </span>
@@ -223,7 +223,7 @@ function KeyForm({
         <li>It is kept only in this tab and is cleared when you close it.</li>
         <li>
           Don&apos;t have one?{" "}
-          <a className="underline underline-offset-2 hover:text-fg" href="https://console.anthropic.com/" target="_blank" rel="noreferrer">
+          <a className="underline underline-offset-2 hover:text-accent" href="https://console.anthropic.com/" target="_blank" rel="noreferrer">
             Create a key in the Anthropic Console
           </a>
           .

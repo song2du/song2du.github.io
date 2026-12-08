@@ -44,7 +44,7 @@ export default async function PublicationPage({ params }: PageProps<"/publicatio
             {p.bibtex && (
               <a
                 href="#bibtex"
-                className="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-fg hover:text-fg"
+                className="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent"
               >
                 BibTeX
               </a>

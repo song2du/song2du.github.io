@@ -16,7 +16,7 @@ export function ProjectItem({ project: p }: { project: Project }) {
         <span className="text-xs tabular-nums text-faint">{p.period ?? formatDate(p.date, "short")}</span>
       </div>
       <p className="mt-1.5 text-[0.94rem] leading-6 text-muted">{p.summary}</p>
-      {p.award && <p className="mt-1.5 text-sm font-medium text-accent">{p.award}</p>}
+      {p.award && <p className="mt-1.5 text-sm font-medium text-fg">{p.award}</p>}
       {p.tags.length > 0 && (
         <div className="mt-3">
           <TagList tags={p.tags} />

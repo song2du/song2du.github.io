@@ -17,7 +17,7 @@ export function SectionTitle({ children, href }: { children: ReactNode; href?: s
     <div className="mb-5 flex items-baseline justify-between">
       <h2 className="text-sm font-semibold tracking-wide text-faint uppercase">{children}</h2>
       {href && (
-        <Link href={href} className="text-sm text-muted hover:text-fg">
+        <Link href={href} className="text-sm text-muted hover:text-accent">
           View all →
         </Link>
       )}
@@ -50,7 +50,7 @@ export function LinkButtons({ links, children }: { links: Links; children?: Reac
     <div className="flex flex-wrap gap-2">
       {entries.map(([key, href]) => {
         const className =
-          "rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-fg hover:text-fg";
+          "rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent";
         return href.startsWith("/") || href.startsWith("#") ? (
           <Link key={key} href={href} className={className}>
             {LINK_LABELS[key]}

@@ -5,14 +5,14 @@
    (bg-bg, text-muted, border-line, ...). Which side applies follows `color-scheme`:
    the system setting by default, or the visitor's choice via <html data-theme>. */
 :root {
-  --bg: light-dark(#fcfcfb, #121212);
-  --fg: light-dark(#1c1c1a, #ebebe8);
-  --muted: light-dark(#6b6b66, #a3a39e);
-  --faint: light-dark(#9a9a94, #75756f);
-  --line: light-dark(#e7e6e2, #2b2b29);
-  --surface: light-dark(#f4f3f0, #1b1b1a);
-  --accent: light-dark(#2e6b55, #86c5a4);
-  --accent-soft: light-dark(#e7f0ec, #172620);
+  --bg: light-dark(#fbfbfd, #1d1d1f);
+  --fg: light-dark(#1d1d1f, #f5f5f7);
+  --muted: light-dark(#6e6e73, #a1a1a6);
+  --faint: light-dark(#86868b, #86868b);
+  --line: light-dark(#e0e0e5, #38383b);
+  --surface: light-dark(#f5f5f7, #29292c);
+  --accent: light-dark(#0e7f50, #79d2a6);
+  --accent-soft: light-dark(#e6f6ee, #22382d);
   --danger: light-dark(#b4321f, #f08a78);
 }
 

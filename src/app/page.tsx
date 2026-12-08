@@ -27,8 +27,8 @@ export default async function Home() {
         <div className="mt-10 space-y-4 leading-7">
           {site.bio.map((paragraph) => (
             <p key={paragraph}>
-              {/* Pretendard has no true italic, so body emphasis is color and weight. */}
-              <Emphasized text={paragraph} className="font-medium text-accent not-italic" />
+              {/* Pretendard has no true italic, so body emphasis is weight. Green is kept for links. */}
+              <Emphasized text={paragraph} className="font-semibold not-italic" />
             </p>
           ))}
         </div>
@@ -39,7 +39,7 @@ export default async function Home() {
                 href={link.href}
                 target={link.href.startsWith("mailto:") ? undefined : "_blank"}
                 rel="noreferrer"
-                className="text-muted underline decoration-line underline-offset-4 transition-colors hover:text-fg hover:decoration-fg"
+                className="text-muted underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
               >
                 {link.label}
               </a>
@@ -59,7 +59,7 @@ export default async function Home() {
           {site.news.length > NEWS_SHOWN && (
             // Native <details>: no client JS. The toggle hides itself once opened.
             <details className="group mt-3">
-              <summary className="cursor-pointer list-none text-[0.94rem] text-muted transition-colors hover:text-fg group-open:hidden [&::-webkit-details-marker]:hidden">
+              <summary className="cursor-pointer list-none text-[0.94rem] text-muted transition-colors hover:text-accent group-open:hidden [&::-webkit-details-marker]:hidden">
                 Show all ({site.news.length})
               </summary>
               <ul className="space-y-3">

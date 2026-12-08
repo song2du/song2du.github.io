@@ -15,10 +15,13 @@ export function SiteHeader() {
   const pathname = usePathname();
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-8 sm:py-10">
-      <Link href="/" className="font-semibold tracking-tight hover:text-accent">
-        {site.name}
-      </Link>
-      <div className="-mx-2 flex items-center gap-1">
+      {/* The home page opens with the name as its title, so the header doesn't repeat it there. */}
+      {pathname !== "/" && (
+        <Link href="/" className="font-semibold tracking-tight hover:text-accent">
+          {site.name}
+        </Link>
+      )}
+      <div className="-mx-2 ml-auto flex items-center gap-1">
         <nav aria-label="Main" className="flex gap-1 text-[0.94rem]">
           {NAV.map((item) => {
             const active = pathname.startsWith(item.href.slice(0, -1));
@@ -28,7 +31,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-md px-2 py-1 transition-colors ${
-                  active ? "text-fg" : "text-muted hover:text-fg"
+                  active ? "text-fg" : "text-muted hover:text-accent"
                 }`}
               >
                 {item.label}

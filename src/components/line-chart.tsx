@@ -26,7 +26,7 @@ type Props = {
 
 // Line colors, checked for contrast and color-blind separation on both page backgrounds.
 const ACCENT = "light-dark(#1f7a57, #2fae78)";
-const CONTEXT = "light-dark(#8a8a84, #75756f)";
+const CONTEXT = "#86868b";
 
 const HEIGHT = 260;
 const MARGIN = { top: 16, right: 16, bottom: 32, left: 32 };

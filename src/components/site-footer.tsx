@@ -6,11 +6,11 @@ export function SiteFooter() {
     <footer className="mt-24 flex flex-wrap gap-x-4 gap-y-1 border-t border-line py-8 text-sm text-faint">
       <span>© {new Date().getFullYear()} {site.name}</span>
       <span className="ml-auto flex gap-4">
-        <a href="/feed.xml" className="hover:text-fg">
+        <a href="/feed.xml" className="hover:text-accent">
           RSS
         </a>
         {github && (
-          <a href={github.href} target="_blank" rel="noreferrer" className="hover:text-fg">
+          <a href={github.href} target="_blank" rel="noreferrer" className="hover:text-accent">
             GitHub
           </a>
         )}

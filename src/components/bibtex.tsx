@@ -23,7 +23,7 @@ export function Bibtex({ value }: { value: string }) {
       <button
         type="button"
         onClick={copy}
-        className="absolute top-2 right-2 rounded-md border border-line bg-bg px-2 py-1 text-xs text-muted hover:text-fg"
+        className="absolute top-2 right-2 rounded-md border border-line bg-bg px-2 py-1 text-xs text-muted hover:text-accent"
       >
         {copied ? "Copied" : "Copy"}
       </button>
