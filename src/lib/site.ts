@@ -47,7 +47,7 @@ export const site = {
     },
     {
       date: "2025-12",
-      text: "Received the Encouragement Award at the AI Agent Competition (Kakao × KSC 2025).",
+      text: "Named a top 10 finalist and received an Honorable Mention at the AI Agent Competition (Kakao × KSC 2025).",
       href: "/blog/first-ai-agent-competition/",
     },
     {
