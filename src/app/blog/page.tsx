@@ -16,7 +16,7 @@ export default async function BlogPage() {
     <>
       <PageTitle title="Blog" description="Personal reflections and paper reviews." />
       {/* The filter reads the URL in the browser; the static HTML shows every post. */}
-      <Suspense fallback={<BlogFilterView posts={posts} category={null} tag={null} />}>
+      <Suspense fallback={<BlogFilterView posts={posts} category={null} selected={[]} />}>
         <BlogFilter posts={posts} />
       </Suspense>
     </>
