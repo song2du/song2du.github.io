@@ -1,29 +1,76 @@
 ---
-# DRAFT: written from the competition retrospective. Check the details, add links,
-# then remove `draft: true` to publish.
-title: "Second-hand Market Negotiation Agent"
-summary: "Negotiation agents that bridge information asymmetry in peer-to-peer second-hand trading."
-date: 2025-12-01
-period: "2025"
+# The Korean version (secondhand-negotiation-agent.ko.mdx) was written first and this file follows
+# it. Change both together.
+# links: the GitHub repo is private. If it becomes public, add
+# `code: https://github.com/song2du/TalkDeal`.
+title: "TalkDeal: A Negotiation Agent for Second-hand Trading"
+summary: "Buyer and seller agents negotiate a second-hand trade in Korean, and a rule-based checker keeps each one inside its owner's price limit."
+date: 2025-12-17
+period: "2025.11 – 2025.12"
 award: "Top 10 Finalist, Honorable Mention · AI Agent Competition (Kakao × KSC 2025)"
-tags: [LLM agents, NegotiationArena, negotiation]
+tags: [LLM agents, negotiation, NegotiationArena, Kanana]
 selected: true
-draft: true
 links: {}
 ---
 
-## Overview
+## Background and goal
 
-The competition theme was "Agents that Innovate Daily Life." Starting from negotiation agents, we narrowed the idea down to second-hand markets, and then to agents that bridge information asymmetry in peer-to-peer trading.
+By 2023 the second-hand market in Korea had grown [more than eight times over](https://www.etoday.co.kr/news/view/2423068) since 2008, and Karrot (Danggeun Market) recorded [19 million monthly users and 183 million trade connections](https://about.daangn.com/company/pr/archive/2024-%EB%8B%B9%EA%B7%BC-%EC%BB%A4%EB%AE%A4%EB%8B%88%ED%8B%B0-%EC%97%B0%EB%A7%90-%EA%B2%B0%EC%82%B0-2/) in 2024. Conflict grew with it. There were [80,000 cases of second-hand trading fraud](https://www.segye.com/newsView/20241203515256) in 2024 alone, and [23.8% of users](https://www.mk.co.kr/news/economy/10431856) of the major platforms said they had been harmed in a second-hand trade.
 
-## How it works
+Seen through George Akerlof's [market for lemons](https://doi.org/10.2307/1879431) theory, this harm and conflict begin at the negotiation stage, where information asymmetry and a lack of trust are everywhere. So our goal is to build an agent that negotiates on the user's behalf inside the range between the seller's minimum price and the buyer's maximum price (the ZOPA), and helps close a deal quickly and reasonably without the time and emotional cost.
 
-The system adapts [NegotiationArena](https://github.com/vinid/NegotiationArena), a framework for evaluating negotiation agents. Two standalone LLM agents negotiate with each other, and a rule-based validator checks the process for safety and reliability.
+## Architecture
+
+It is built on [NegotiationArena](https://github.com/vinid/NegotiationArena), a framework for running negotiations between LLM agents.
+
+The most important point of this architecture is that the buying and selling price limits are not left to the model. A prompt can tell an agent to stay inside its limit, but it cannot guarantee that 100% of the time. So, for reliability, we added a rule-based checker.
+
+Each user enters their own limit: a minimum price for the seller, a maximum budget for the buyer. The checker tests every offer an agent makes against that limit, and sends back any reply that breaks it before the other side sees it. Besides the limit, it also checks the reply's format and whether the offer is worse for the agent than what the other side has already offered.
+
+<FlowDiagram id="talkdeal-flow" />
+
+## My role
+
+As team lead I ran the project overall, and I owned the proposal's problem definition and argument, the AI logic, and the finals presentation.
+
+I narrowed the topic down from negotiation agents, to negotiation in second-hand trading, to a negotiation agent that addresses the information gap between buyers and sellers.
+
+I adapted NegotiationArena to this task (rewriting the prompts in Korean and adding a Kanana agent), and added the rule-based checker and the turn loop that makes an agent rewrite a rejected reply.
+
+My two teammates built the web interface, and ran the human experiment and the analysis.
+
+## Experiment and evaluation
+
+We compared three kinds of negotiators on one trade: a used iPhone 12 mini, with a seller's minimum of ₩250,000 and a buyer's budget of ₩300,000. People had up to 10 minutes, and agents had up to 10 turns. The experiment covered 15 pairs in total.
+
+| | People | GPT-4o agents | Kanana 2 agents |
+| --- | --- | --- | --- |
+| Deals reached | 60% | 100% | 100% |
+| Average number of turns | 9.2 | 2.8 | 2.3 |
+| Spread of agreed prices (standard deviation) | ₩7,857 | ₩9,869 | ₩6,223 |
+
+Both kinds of agents closed every negotiation, and the Kanana 2 agents did it in a quarter of the turns people needed. Every agent deal landed between the seller's minimum and the buyer's budget.
 
 ## Demo
 
-<AgentDemo id="sample-negotiation" />
+This is a recording of the prototype we built for the competition. It shows everything on one screen: both sides' conditions and both agents' reasoning. We built it that way to check that each piece of the logic works. On the fourth turn the checker sends the buyer agent's reply back, and the reply it writes again goes through.
 
-## Retrospective
+<Video src="/videos/secondhand-negotiation-agent/prototype.mp4" poster="/videos/secondhand-negotiation-agent/prototype-poster.jpg" label="Recording of the TalkDeal prototype" width={560} />
 
-What went well, and what I'd do differently: [Looking Back on My First AI Agent Competition](/blog/first-ai-agent-competition/).
+Below is the same negotiation as a single buyer would see it. The conversation and the agent's reasoning are the ones in the recording. The app screens are drawn to the user scenario we designed.
+
+<PhoneDemo id="talkdeal-buyer" />
+
+## Limitations and future work
+
+We did not turn it into a service real users can use. It stopped at a prototype. We built the prototype to check our logic, so it looks down on the whole negotiation from above. We did not build the part where the two sides enter their budget and starting price on separate devices and chat.
+
+The experiment was small too: one item, 15 pairs, and made-up prices. We measured the deal rate, the number of turns, and the spread of the agreed prices. We also did not check whether people are satisfied with a deal an agent made for them.
+
+The checker keeps an agent inside its limit. It does not make the agent negotiate well. In the 15 saved GPT-4o runs, 9 ended at ₩250,000, the seller's minimum. The checker also looks only at the offered price and the format, so it cannot stop an agent from giving away its limit in the wording of a message.
+
+The next steps are to test user satisfaction and to connect it to a real chat service. Both were also the feedback we got at the finals. After that, the experiment should cover more items and price ranges, and it should measure which side an agreed price favored, not only whether a deal was made.
+
+To reach the level of a real service, it would need two more modules. One is a dynamic trust model, which analyzes past trade history and how far a price is from the market price, and uses them to choose the negotiation strategy. The other is vision-based appraisal, which cross-checks the seller's description against the actual photos, detects where they disagree, and writes the case for a lower price.
+
+Related retrospective: [Looking Back on My First AI Agent Competition](/blog/first-ai-agent-competition/).

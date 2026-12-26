@@ -2,6 +2,8 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { AgentDemo } from "./demo/agent-demo";
+import { PhoneDemo } from "./demo/phone-demo";
+import { FlowDiagram } from "./flow-diagram";
 import { LineChart } from "./line-chart";
 
 function Anchor({ href = "", ...props }: ComponentProps<"a">) {
@@ -28,6 +30,40 @@ function Figure({ src, alt, caption, width }: { src: string; alt: string; captio
       {/* Static export: images are served as-is from /public. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} width={width} className="mx-auto rounded-lg border border-line" />
+      {caption && <figcaption className="text-center">{caption}</figcaption>}
+    </figure>
+  );
+}
+
+// <Video src="/videos/foo/demo.mp4" poster="/videos/foo/demo-poster.jpg" label="..." caption="..." width={560} />
+// A video file from /public with the browser's own controls. `label` says what the video shows, for
+// screen readers. Nothing but the poster loads until the visitor presses play.
+function Video({
+  src,
+  poster,
+  label,
+  caption,
+  width,
+}: {
+  src: string;
+  poster?: string;
+  label: string;
+  caption?: string;
+  width?: number;
+}) {
+  return (
+    <figure>
+      <video
+        src={src}
+        poster={poster}
+        aria-label={label}
+        width={width}
+        controls
+        muted
+        playsInline
+        preload={poster ? "none" : "metadata"}
+        className="mx-auto h-auto max-w-full rounded-lg border border-line"
+      />
       {caption && <figcaption className="text-center">{caption}</figcaption>}
     </figure>
   );
@@ -76,9 +112,12 @@ function GitHubMark() {
 export const mdxComponents: MDXComponents = {
   a: Anchor,
   AgentDemo,
+  PhoneDemo,
   Bookmark,
   Callout,
   Figure,
+  FlowDiagram,
   LineChart,
   Toggle,
+  Video,
 };

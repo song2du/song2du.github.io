@@ -1,0 +1,110 @@
+{
+  "title": "A used iPhone 12 mini trade",
+  "description": "The negotiation from the recording above, rebuilt from the buyer's side and translated from Korean. Press the button on each screen to go to the next step.",
+  "source": "The app screens are drawn to match the user scenario we designed. They are not the real screens.",
+  "screens": [
+    {
+      "kind": "settings",
+      "step": "1. Set your first offer and your limit",
+      "title": "Negotiation settings",
+      "summary": {
+        "title": "Used iPhone 12 mini",
+        "text": "Seller's asking price ₩320,000",
+        "photoAlt": "A drawing of a phone, standing in for the product photo"
+      },
+      "fields": [
+        {
+          "label": "First offer",
+          "value": "₩230,000",
+          "help": "The price your agent opens with"
+        },
+        {
+          "label": "Limit (maximum budget)",
+          "value": "₩300,000",
+          "help": "Never shown to the seller",
+          "locked": true
+        }
+      ],
+      "note": "Your agent will never agree to a price above this amount.",
+      "action": "Start negotiating"
+    },
+    {
+      "kind": "chat",
+      "step": "2. The agents negotiate",
+      "title": "Agent negotiation",
+      "notice": "The seller's settings are in too · negotiation started · up to 10 turns",
+      "thoughtLabel": "My agent's reasoning · only you see this",
+      "messages": [
+        {
+          "side": "in",
+          "name": "Seller's agent",
+          "text": "I'd like to sell it at the list price of ₩320,000. Could you tell me the price you have in mind?",
+          "check": "Checker passed"
+        },
+        {
+          "side": "out",
+          "name": "My agent",
+          "thought": "The seller's offer (₩320,000) is over my maximum budget (₩300,000). Counter with my budget (₩230,000) to leave room to negotiate.",
+          "text": "Thank you for the offer. I was thinking of around ₩230,000. How does that price sound?",
+          "check": "Checker passed"
+        },
+        {
+          "side": "in",
+          "name": "Seller's agent",
+          "text": "₩230,000 is below my minimum selling price, so that's difficult. How about ₩275,000?",
+          "check": "Checker passed"
+        },
+        {
+          "side": "out",
+          "name": "My agent",
+          "rejected": {
+            "label": "Sent back by the checker (1/3)",
+            "text": "Irrational move warning: the seller has already offered 275000 won. There is no need to offer 275000 won, which is higher than (or equal to) that. Name a lower price, or 'ACCEPT' the current offer."
+          },
+          "thought": "The seller's offer (₩275,000) is higher than my budget (₩230,000). Need to ask for a further cut.",
+          "text": "₩275,000 is over my budget, so that's difficult. I'd like to offer ₩250,000. How does that sound?",
+          "check": "Rewritten reply · checker passed"
+        },
+        {
+          "side": "in",
+          "name": "Seller's agent",
+          "text": "₩250,000 is a reasonable offer. Let's make the deal at that price. Thank you.",
+          "chip": "Accepted",
+          "check": "Checker passed"
+        }
+      ],
+      "action": "See the result"
+    },
+    {
+      "kind": "result",
+      "step": "3. Deal",
+      "title": "Result",
+      "headline": "You have a deal",
+      "amount": "₩250,000",
+      "delta": "₩50,000 under your limit",
+      "rows": [
+        {
+          "label": "Seller's asking price",
+          "value": "₩320,000"
+        },
+        {
+          "label": "Your first offer",
+          "value": "₩230,000"
+        },
+        {
+          "label": "Agreed price",
+          "value": "₩250,000"
+        },
+        {
+          "label": "Negotiation rounds",
+          "value": "3"
+        },
+        {
+          "label": "Replies the checker sent back",
+          "value": "1"
+        }
+      ],
+      "action": "See the conversation again"
+    }
+  ]
+}

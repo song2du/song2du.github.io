@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
+import { LanguageSwitch } from "@/components/language-switch";
 import { DraftBadge } from "@/components/ui";
 import { categoryLabel } from "@/lib/categories";
 import { postVersions, type Post, type PostVersion } from "@/lib/content";
 import { formatDate } from "@/lib/format";
-import { LANG_LABEL, postHref, type Lang } from "@/lib/languages";
+import { postHref, type Lang } from "@/lib/languages";
 import { Mdx } from "@/lib/mdx";
 
 // Renders one language version of a post. Used by /blog/<slug>/ and /blog/<slug>/<lang>/.
@@ -40,7 +41,10 @@ export function PostArticle({
         </h1>
         {version.description && <p className="mt-4 text-lg leading-7 text-muted">{version.description}</p>}
         {post.paper && paperIsTitle && <PaperByline paper={post.paper} />}
-        <LanguageSwitch post={post} current={version.lang} />
+        <LanguageSwitch
+          versions={postVersions(post).map((v) => ({ lang: v.lang, href: postHref(post, v.lang) }))}
+          current={version.lang}
+        />
         {post.tags.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-1.5">
             {post.tags.map((tag) => (
@@ -88,29 +92,6 @@ export function postMetadata(post: Post, version: PostVersion): Metadata {
       locale: version.lang === "ko" ? "ko_KR" : "en_US",
     },
   };
-}
-
-function LanguageSwitch({ post, current }: { post: Post; current: Lang }) {
-  const versions = postVersions(post);
-  if (versions.length < 2) return null;
-  return (
-    <nav aria-label="Language" className="mt-5 inline-flex rounded-lg border border-line p-0.5 text-sm">
-      {versions.map((v) => (
-        <Link
-          key={v.lang}
-          href={postHref(post, v.lang)}
-          hrefLang={v.lang}
-          lang={v.lang}
-          aria-current={v.lang === current ? "page" : undefined}
-          className={`rounded-md px-3 py-1 transition-colors ${
-            v.lang === current ? "bg-surface font-medium text-fg" : "text-muted hover:text-accent"
-          }`}
-        >
-          {LANG_LABEL[v.lang]}
-        </Link>
-      ))}
-    </nav>
-  );
 }
 
 // Jeongeon Park et al. · IUI 2026 · Paper ↗

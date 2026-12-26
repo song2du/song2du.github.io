@@ -1,19 +1,30 @@
 import Link from "next/link";
 import type { Project } from "@/lib/content";
 import { formatDate } from "@/lib/format";
+import { LANG_LABEL } from "@/lib/languages";
 import { DraftBadge, LinkButtons, TagList } from "./ui";
 
 export function ProjectItem({ project: p }: { project: Project }) {
+  const languages = [p.lang, ...p.translations.map((t) => t.lang)];
   return (
     <article>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 className="font-semibold leading-snug">
+        <h3 lang={p.lang} className="font-semibold leading-snug">
           <Link href={`/projects/${p.slug}/`} className="transition-colors hover:text-accent">
             {p.title}
           </Link>
           {p.draft && <DraftBadge />}
         </h3>
-        <span className="text-xs tabular-nums text-faint">{p.period ?? formatDate(p.date, "short")}</span>
+        <span className="text-xs tabular-nums text-faint">
+          {p.period ?? formatDate(p.date, "short")}
+          {/* Only worth mentioning when it isn't the default English-only project. */}
+          {(languages.length > 1 || p.lang !== "en") && (
+            <>
+              <span className="mx-1.5">·</span>
+              {languages.map((l) => LANG_LABEL[l]).join(" / ")}
+            </>
+          )}
+        </span>
       </div>
       <p className="mt-1.5 text-[0.94rem] leading-6 text-muted">{p.summary}</p>
       {p.award && <p className="mt-1.5 text-sm font-medium text-fg">{p.award}</p>}

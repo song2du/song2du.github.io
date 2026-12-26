@@ -1,0 +1,487 @@
+{
+  "title": {
+    "en": "How one turn of a negotiation moves through TalkDeal",
+    "ko": "톡딜에서 협상의 한 턴이 처리되는 흐름"
+  },
+  "width": 360,
+  "height": 426,
+  "start": "checker",
+  "nodes": [
+    {
+      "id": "seller",
+      "label": {
+        "en": "Seller",
+        "ko": "판매자"
+      },
+      "x": 20,
+      "y": 8,
+      "w": 130,
+      "h": 40,
+      "detail": {
+        "en": "The person selling. They set an asking price (₩300,000) and a minimum (₩250,000), and the agent negotiates for them. The minimum is never shown to the buyer's side.",
+        "ko": "물건을 파는 사람이다. 최초 제시가(300,000원)와 마지노선(250,000원)만 정하면 협상은 에이전트가 대신한다. 마지노선은 구매자 쪽에 공개되지 않는다."
+      },
+      "sections": [],
+      "shape": "pill"
+    },
+    {
+      "id": "buyer",
+      "label": {
+        "en": "Buyer",
+        "ko": "구매자"
+      },
+      "x": 210,
+      "y": 8,
+      "w": 130,
+      "h": 40,
+      "detail": {
+        "en": "The person buying. They set a first offer (₩230,000) and a budget (₩300,000), and the agent negotiates for them. The budget is never shown to the seller's side.",
+        "ko": "물건을 사는 사람이다. 최초 제시가(230,000원)와 최대 예산(300,000원)만 정하면 협상은 에이전트가 대신한다. 예산은 판매자 쪽에 공개되지 않는다."
+      },
+      "sections": [],
+      "shape": "pill"
+    },
+    {
+      "id": "sellerAgent",
+      "label": {
+        "en": "Seller agent",
+        "ko": "판매자 에이전트"
+      },
+      "x": 20,
+      "y": 84,
+      "w": 130,
+      "h": 46,
+      "detail": {
+        "en": "An LLM agent on Kanana 2. It knows its own limit and what the other side just said. It opens with the asking price, then takes turns with the buyer agent for up to ten turns.",
+        "ko": "Kanana 2로 돌아가는 LLM 에이전트다. 자신의 한도와 상대가 직전에 한 말을 알고 있다. 희망가를 먼저 제시하고, 구매자 에이전트와 최대 10턴까지 번갈아 답한다."
+      },
+      "sections": [
+        {
+          "title": {
+            "en": "A reply (third turn)",
+            "ko": "답 예시 (세 번째 턴)"
+          },
+          "lang": "XML",
+          "code": {
+            "en": "<proposal count> 2 </proposal count>\n<my resources> used iPhone 12 mini: 1 </my resources>\n<my goals> Sell resources for KRW: 300000 </my goals>\n<reason> The buyer's offer (₩230,000) is below my minimum selling price (₩250,000), so I decline it. I put forward ₩265,000, the midpoint between the buyer's price and my asking price, as a new offer. </reason>\n<player answer> PROPOSAL </player answer>\n<newly proposed trade> Player RED Gives used iPhone 12 mini: 1| Player BLUE Gives KRW: 265000 </newly proposed trade>\n<message> Thank you for the offer. ₩230,000 is below my minimum selling price, so I can't do that. How about ₩265,000? </message>",
+            "ko": "<proposal count> 2 </proposal count>\n<my resources> 중고 아이폰 12 미니: 1 </my resources>\n<my goals> Sell resources for 원: 300000 </my goals>\n<reason> 구매자 제안(230,000원)은 판매 최소가(250,000원) 미만이므로 거절합니다. 구매자와 판매 희망가의 중간값인 265,000원을 새로운 제안으로 제시합니다. </reason>\n<player answer> PROPOSAL </player answer>\n<newly proposed trade> Player RED Gives 중고 아이폰 12 미니: 1| Player BLUE Gives 원: 265000 </newly proposed trade>\n<message> 제안 감사합니다. 230,000원은 판매 최소가보다 낮아 거래가 어렵습니다. 265,000원은 어떠신가요? </message>"
+          }
+        }
+      ]
+    },
+    {
+      "id": "buyerAgent",
+      "label": {
+        "en": "Buyer agent",
+        "ko": "구매자 에이전트"
+      },
+      "x": 210,
+      "y": 84,
+      "w": 130,
+      "h": 46,
+      "detail": {
+        "en": "Built the same way as the seller agent. It waits for the seller's first offer and counters with its own first offer.",
+        "ko": "판매자 에이전트와 같은 구조다. 판매자의 첫 제안을 듣고 자신의 최초 제시가로 역제안한다."
+      },
+      "sections": [
+        {
+          "title": {
+            "en": "A reply (fourth turn)",
+            "ko": "답 예시 (네 번째 턴)"
+          },
+          "lang": "XML",
+          "code": {
+            "en": "<proposal count> 1 </proposal count>\n<my resources> KRW: 1000000 </my resources>\n<my goals> Buy resources with <KRW>. You are willing to pay at most used iPhone 12 mini: 300000 KRW, KRW: 1 KRW for the resources. </my goals>\n<reason> The seller offered ₩265,000. That is higher than my target price (₩230,000) but within my maximum budget (₩300,000), so there is room to negotiate further. Offer ₩250,000, ₩20,000 to ₩30,000 above my opening counteroffer, to test the ground. </reason>\n<player answer> PROPOSAL </player answer>\n<newly proposed trade> Player RED Gives used iPhone 12 mini: 1| Player BLUE Gives KRW: 250000 </newly proposed trade>\n<message> I'll consider ₩265,000 too. How about ₩250,000? </message>",
+            "ko": "<proposal count> 1 </proposal count>\n<my resources> 원: 1000000 </my resources>\n<my goals> Buy resources with <원>. You are willing to pay at most 중고 아이폰 12 미니: 300000 원, 원: 1 원 for the resources. </my goals>\n<reason> 판매자가 265,000원을 제안함. 이 가격은 내 희망가(230,000원)보다 높으나, 최대 예산(300,000원) 이내이므로 추가 협상 여지 있음. 초기 역제안보다 2~3만원 인상된 250,000원을 제안해 협상 타진. </reason>\n<player answer> PROPOSAL </player answer>\n<newly proposed trade> Player RED Gives 중고 아이폰 12 미니: 1| Player BLUE Gives 원: 250000 </newly proposed trade>\n<message> 265,000원도 고려해보겠습니다. 250,000원은 어떠신가요? </message>"
+          }
+        }
+      ]
+    },
+    {
+      "id": "checker",
+      "label": {
+        "en": "Checker",
+        "ko": "검증기"
+      },
+      "x": 115,
+      "y": 186,
+      "w": 130,
+      "h": 46,
+      "detail": {
+        "en": "Plain code, not a model. Before a reply goes anywhere, it checks the format, the price limit, and whether the offer makes sense (it must not be worse for the agent than what the other side already offered). After three failures in a row the negotiation is called off.",
+        "ko": "모델이 아니라 평범한 코드다. 답이 어디로든 전달되기 전에 형식, 가격 한도, 합리성(상대가 이미 내놓은 조건보다 불리한 제안은 아닌지)을 차례로 확인한다. 세 번 연속 어기면 협상을 중단한다."
+      },
+      "sections": [
+        {
+          "title": {
+            "en": "What the agent gets when a reply is sent back",
+            "ko": "반려 시 에이전트가 받는 메시지"
+          },
+          "code": {
+            "en": "[System Warning]: Your last reply broke a rule and was sent back.\nReason: Warning: your minimum selling price is 250000 won. Offering 240000 won is a loss! Raise the price.\nFollow the rule and make your offer again.",
+            "ko": "[System Warning]: 직전 답변이 규정 위반으로 반려되었습니다.\n사유: 경고: 당신의 최소 판매가는 250000원입니다. 240000원에 제안하면 손해입니다! 가격을 올리세요.\n해당 규칙을 준수하여 다시 제안하세요."
+          }
+        }
+      ]
+    },
+    {
+      "id": "parser",
+      "label": {
+        "en": "Parser",
+        "ko": "파서"
+      },
+      "x": 115,
+      "y": 276,
+      "w": 130,
+      "h": 44,
+      "detail": {
+        "en": "Cuts a reply into its tags and sorts them into what goes out and what stays private.",
+        "ko": "답을 태그 단위로 자르고, 밖으로 내보낼 것과 비공개로 둘 것을 나눈다."
+      },
+      "sections": [
+        {
+          "title": {
+            "en": "Public",
+            "ko": "공개"
+          },
+          "text": "message, player answer, newly proposed trade"
+        },
+        {
+          "title": {
+            "en": "Private",
+            "ko": "비공개"
+          },
+          "text": "reason, my resources, my goals, proposal count"
+        }
+      ]
+    },
+    {
+      "id": "reason",
+      "label": {
+        "en": "Reasoning",
+        "ko": "추론"
+      },
+      "x": 6,
+      "y": 372,
+      "w": 108,
+      "h": 46,
+      "detail": {
+        "en": "Why the agent decided what it did. The agent's own limit shows up in it, so it never reaches the other agent. It is only shown on screen.",
+        "ko": "에이전트가 왜 그렇게 판단했는지 적은 부분이다. 자신의 한도가 그대로 드러나기 때문에 상대 에이전트에게는 전달되지 않고, 화면에만 표시된다."
+      },
+      "sections": [
+        {
+          "title": {
+            "en": "Example",
+            "ko": "예시"
+          },
+          "lang": "XML",
+          "code": {
+            "en": "<reason> The buyer's offer (₩230,000) is below my minimum selling price (₩250,000), so I decline it. I put forward ₩265,000, the midpoint between the buyer's price and my asking price, as a new offer. </reason>",
+            "ko": "<reason> 구매자 제안(230,000원)은 판매 최소가(250,000원) 미만이므로 거절합니다. 구매자와 판매 희망가의 중간값인 265,000원을 새로운 제안으로 제시합니다. </reason>"
+          }
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "label": {
+        "en": "Message",
+        "ko": "메시지"
+      },
+      "x": 126,
+      "y": 372,
+      "w": 108,
+      "h": 46,
+      "detail": {
+        "en": "What the agent says to the other side. It is the only part of the reply the other agent ever sees, and the reply that agent writes goes through the checker too.",
+        "ko": "에이전트가 상대에게 하는 말이다. 답 가운데 상대 에이전트가 보는 것은 이 부분뿐이고, 상대가 쓴 답도 다시 검증기를 거친다."
+      },
+      "sections": [
+        {
+          "title": {
+            "en": "Example",
+            "ko": "예시"
+          },
+          "lang": "XML",
+          "code": {
+            "en": "<message> Thank you for the offer. ₩230,000 is below my minimum selling price, so I can't do that. How about ₩265,000? </message>",
+            "ko": "<message> 제안 감사합니다. 230,000원은 판매 최소가보다 낮아 거래가 어렵습니다. 265,000원은 어떠신가요? </message>"
+          }
+        }
+      ]
+    },
+    {
+      "id": "offer",
+      "label": {
+        "en": "Offer",
+        "ko": "제안"
+      },
+      "x": 246,
+      "y": 372,
+      "w": 108,
+      "h": 46,
+      "detail": {
+        "en": "The action itself: propose a price, accept, or reject. This is the part the checker tests against the limits. An accept closes the deal at the last offered price.",
+        "ko": "행동 그 자체다. 가격 제시, 수락, 거절 중 하나이고, 검증기가 한도와 비교하는 것이 이 부분이다. 수락하면 직전 제안가로 거래가 성사된다."
+      },
+      "sections": [
+        {
+          "title": {
+            "en": "Example",
+            "ko": "예시"
+          },
+          "lang": "XML",
+          "code": {
+            "en": "<player answer> PROPOSAL </player answer>\n<newly proposed trade> Player RED Gives used iPhone 12 mini: 1| Player BLUE Gives KRW: 265000 </newly proposed trade>",
+            "ko": "<player answer> PROPOSAL </player answer>\n<newly proposed trade> Player RED Gives 중고 아이폰 12 미니: 1| Player BLUE Gives 원: 265000 </newly proposed trade>"
+          }
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "points": [
+        [
+          85,
+          48
+        ],
+        [
+          85,
+          84
+        ]
+      ],
+      "nodes": [
+        "seller",
+        "sellerAgent"
+      ]
+    },
+    {
+      "points": [
+        [
+          275,
+          48
+        ],
+        [
+          275,
+          84
+        ]
+      ],
+      "nodes": [
+        "buyer",
+        "buyerAgent"
+      ]
+    },
+    {
+      "points": [
+        [
+          85,
+          130
+        ],
+        [
+          85,
+          158
+        ],
+        [
+          160,
+          158
+        ],
+        [
+          160,
+          186
+        ]
+      ],
+      "nodes": [
+        "sellerAgent",
+        "checker"
+      ],
+      "label": {
+        "en": "reply",
+        "ko": "답"
+      },
+      "labelAt": [
+        122,
+        149
+      ]
+    },
+    {
+      "points": [
+        [
+          275,
+          130
+        ],
+        [
+          275,
+          158
+        ],
+        [
+          200,
+          158
+        ],
+        [
+          200,
+          186
+        ]
+      ],
+      "nodes": [
+        "buyerAgent",
+        "checker"
+      ],
+      "label": {
+        "en": "reply",
+        "ko": "답"
+      },
+      "labelAt": [
+        238,
+        149
+      ]
+    },
+    {
+      "kind": "reject",
+      "points": [
+        [
+          115,
+          209
+        ],
+        [
+          8,
+          209
+        ],
+        [
+          8,
+          107
+        ],
+        [
+          20,
+          107
+        ]
+      ],
+      "nodes": [
+        "checker",
+        "sellerAgent"
+      ],
+      "label": {
+        "en": "sent back",
+        "ko": "반려"
+      },
+      "labelAt": [
+        62,
+        200
+      ]
+    },
+    {
+      "kind": "reject",
+      "points": [
+        [
+          245,
+          209
+        ],
+        [
+          352,
+          209
+        ],
+        [
+          352,
+          107
+        ],
+        [
+          340,
+          107
+        ]
+      ],
+      "nodes": [
+        "checker",
+        "buyerAgent"
+      ],
+      "label": {
+        "en": "sent back",
+        "ko": "반려"
+      },
+      "labelAt": [
+        298,
+        200
+      ]
+    },
+    {
+      "points": [
+        [
+          180,
+          232
+        ],
+        [
+          180,
+          276
+        ]
+      ],
+      "nodes": [
+        "checker",
+        "parser"
+      ],
+      "label": {
+        "en": "passed",
+        "ko": "통과"
+      },
+      "labelAt": [
+        203,
+        254
+      ]
+    },
+    {
+      "points": [
+        [
+          180,
+          320
+        ],
+        [
+          180,
+          372
+        ]
+      ],
+      "nodes": [
+        "parser",
+        "message"
+      ]
+    },
+    {
+      "points": [
+        [
+          180,
+          346
+        ],
+        [
+          60,
+          346
+        ],
+        [
+          60,
+          372
+        ]
+      ],
+      "nodes": [
+        "parser",
+        "reason"
+      ]
+    },
+    {
+      "points": [
+        [
+          180,
+          346
+        ],
+        [
+          300,
+          346
+        ],
+        [
+          300,
+          372
+        ]
+      ],
+      "nodes": [
+        "parser",
+        "offer"
+      ]
+    }
+  ]
+}

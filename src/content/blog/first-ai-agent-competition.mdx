@@ -49,6 +49,10 @@ The whole time, I kept asking myself whether I would buy this argument if I were
 Building the system was the most painful part of the competition, and also where I learned the most.
 
 We built two LLM agents on top of NegotiationArena and added a rule-based checker, with the idea that it would keep the negotiation safe.
+The seller agent got a minimum selling price, and the buyer agent got a maximum budget.
+Before a reply reached the other side, the checker read it first.
+If the seller tried to sell below its minimum or the buyer tried to pay over its budget, the checker sent the reply back with the reason and had the agent generate it again.
+
 But when I saw the other teams at the finals, the bar was much higher. Some had added Graph RAG, and some brought services that actually worked.
 
 We were the only team made up entirely of undergrads, and we were up against teams of mostly grad students, but competitions don't grade on that.
