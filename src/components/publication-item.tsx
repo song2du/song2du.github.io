@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Publication } from "@/lib/content";
-import { AuthorList, DraftBadge, LinkButtons } from "./ui";
+import { AuthorList, DraftBadge, LinkRow } from "./ui";
 
 export function PublicationItem({ publication: p }: { publication: Publication }) {
   return (
@@ -20,7 +20,7 @@ export function PublicationItem({ publication: p }: { publication: Publication }
       </p>
       {p.summary && <p className="mt-2 text-[0.94rem] leading-6 text-muted">{p.summary}</p>}
       <div className="mt-3">
-        <LinkButtons links={p.links} />
+        <LinkRow links={p.links} />
       </div>
     </article>
   );

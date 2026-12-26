@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Bibtex } from "@/components/bibtex";
-import { AuthorList, DraftBadge, LinkButtons } from "@/components/ui";
+import { AuthorList, DraftBadge, LinkRow, linkRowClass } from "@/components/ui";
 import { getPublications, slugParams } from "@/lib/content";
 import { Mdx } from "@/lib/mdx";
 
@@ -40,16 +40,13 @@ export default async function PublicationPage({ params }: PageProps<"/publicatio
           <AuthorList authors={p.authors} />
         </p>
         <div className="mt-6">
-          <LinkButtons links={p.links}>
+          <LinkRow links={p.links}>
             {p.bibtex && (
-              <a
-                href="#bibtex"
-                className="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent"
-              >
+              <a href="#bibtex" className={linkRowClass}>
                 BibTeX
               </a>
             )}
-          </LinkButtons>
+          </LinkRow>
         </div>
       </header>
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Project } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { LANG_LABEL } from "@/lib/languages";
-import { DraftBadge, LinkButtons, TagList } from "./ui";
+import { DraftBadge, LinkRow, TagList } from "./ui";
 
 export function ProjectItem({ project: p }: { project: Project }) {
   const languages = [p.lang, ...p.translations.map((t) => t.lang)];
@@ -35,7 +35,7 @@ export function ProjectItem({ project: p }: { project: Project }) {
       )}
       {Object.keys(p.links).length > 0 && (
         <div className="mt-3">
-          <LinkButtons links={p.links} />
+          <LinkRow links={p.links} />
         </div>
       )}
     </article>

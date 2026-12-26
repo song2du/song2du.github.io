@@ -43,24 +43,25 @@ const LINK_LABELS: Record<LinkKey, string> = {
   poster: "Poster",
 };
 
-export function LinkButtons({ links, children }: { links: Links; children?: ReactNode }) {
+// Plain text links for a project or paper: Paper, Code, Demo, ... External ones get an arrow.
+export const linkRowClass = "text-sm font-medium text-accent hover:underline";
+
+export function LinkRow({ links, children }: { links: Links; children?: ReactNode }) {
   const entries = Object.entries(links) as [LinkKey, string][];
   if (!entries.length && !children) return null;
   return (
-    <div className="flex flex-wrap gap-2">
-      {entries.map(([key, href]) => {
-        const className =
-          "rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent";
-        return href.startsWith("/") || href.startsWith("#") ? (
-          <Link key={key} href={href} className={className}>
+    <div className="flex flex-wrap gap-x-4 gap-y-1">
+      {entries.map(([key, href]) =>
+        href.startsWith("/") || href.startsWith("#") ? (
+          <Link key={key} href={href} className={linkRowClass}>
             {LINK_LABELS[key]}
           </Link>
         ) : (
-          <a key={key} href={href} target="_blank" rel="noreferrer" className={className}>
-            {LINK_LABELS[key]}
+          <a key={key} href={href} target="_blank" rel="noreferrer" className={linkRowClass}>
+            {LINK_LABELS[key]} ↗
           </a>
-        );
-      })}
+        ),
+      )}
       {children}
     </div>
   );
