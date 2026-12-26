@@ -48,7 +48,7 @@ export const site = {
     {
       date: "2025-12",
       text: "Named a top 10 finalist and received an Honorable Mention at the Kakao × KIISE AI Agent Competition (KSC 2025).",
-      href: "/blog/first-ai-agent-competition/",
+      href: "/projects/secondhand-negotiation-agent/",
     },
     {
       date: "2025-05",
