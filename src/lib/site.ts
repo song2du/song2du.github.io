@@ -32,6 +32,10 @@ export const site = {
   news: [
     {
       date: "2026-12",
+      text: "Had a first-author paper on a multi-turn negotiation agent with state management and RAG accepted to the Journal of Korean Institute of Next Generation Computing.",
+    },
+    {
+      date: "2026-12",
       text: "Selected for the 2027 Mitacs Globalink Research Internship to work with Prof. Aaron Tabor at the University of New Brunswick, Canada, on AR for mindfulness.",
       href: "https://hcilab.github.io/",
       linkLabel: "Lab website",
