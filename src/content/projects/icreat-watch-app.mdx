@@ -15,6 +15,10 @@ iCReaT (Integrated Clinical Research and Trial management system) is a clinical 
 
 So the goal of the project is to build a pipeline that reliably sends lifelog data collected on a Galaxy Watch, such as heart rate, to the iCReaT server.
 
+## Demo
+
+<Video src="/videos/icreat-watch-app/demo.mp4" poster="/videos/icreat-watch-app/demo-poster.jpg" label="Recording of the iCReaT DCT watch app demo" width={560} />
+
 ## Architecture
 
 The system is made up of a watch app, a phone app, and a server. The phone app is iCReaT DCT, an existing app in which clinical trial participants fill in case report forms and get their schedule and notifications. The watch app sends what it measures to the phone over Bluetooth. The phone app first saves the values in a local database, and when it is on Wi-Fi it sends them to the server in batches every 30 minutes. Of these, I was in charge of the watch app.
@@ -62,10 +66,6 @@ Ten participants wore the watch for up to three days of daily life. We left out 
 | Heart rate samples saved on the phone but not received by the server | None |
 
 Of the missing data, 71.3% came from user activity such as charging or not wearing the watch, and 17.4% from the battery running out. The remaining 11.3% was short gaps of under 30 minutes, whose causes we did not classify. PPG and SpO2 were collected from all nine participants.
-
-## Demo
-
-<Video src="/videos/icreat-watch-app/demo.mp4" poster="/videos/icreat-watch-app/demo-poster.jpg" label="Recording of the iCReaT DCT watch app demo" width={560} />
 
 ## Limitations and future work
 

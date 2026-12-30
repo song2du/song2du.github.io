@@ -15,6 +15,16 @@ award: "상위 10팀 본선 진출, 장려상 · 카카오X한국정보과학회
 
 조지 애컬로프의 [레몬마켓 이론](https://doi.org/10.2307/1879431)에 비추어 보면, 이런 피해와 갈등은 정보의 비대칭과 신뢰 부족이 만연한 협상 단계에서 시작한다. 따라서 우리의 목표는 사용자를 대신해 판매자의 최소가와 구매자의 최대가 사이(ZOPA)에서 협상하는 에이전트를 구현하여, 시간과 감정 소모 없이 빠르고 합리적인 거래를 돕는 것이다.
 
+## 데모
+
+대회 때 만든 프로토타입의 시연 영상이다. 판매자와 구매자의 조건, 두 에이전트의 추론이 한 화면에 모두 보이는 전지적 시점으로, 각 로직이 동작하는지 확인하기 위한 화면이다. 네 번째 턴에서 구매자 에이전트의 답이 검증기에 반려되고, 다시 쓴 답이 전달되는 과정이 나온다.
+
+<Video src="/videos/secondhand-negotiation-agent/prototype.mp4" poster="/videos/secondhand-negotiation-agent/prototype-poster.jpg" label="톡딜 프로토타입 시연 영상" width={560} />
+
+아래는 같은 협상을 구매자 한 사람의 입장에서 다시 본 것이다. 대화와 에이전트의 생각은 영상에 나온 그대로이고, 앱 화면은 설계한 유저 시나리오에 맞춰 그린 것이다.
+
+<PhoneDemo id="talkdeal-buyer.ko" />
+
 ## 전체 아키텍처
 
 LLM 에이전트끼리의 협상을 실행하는 프레임워크인 [NegotiationArena](https://github.com/vinid/NegotiationArena)를 바탕으로 구현했다.
@@ -46,16 +56,6 @@ NegotiationArena를 해당 과제에 맞게 수정하고(한국어 프롬프트 
 | 합의 가격의 표준편차 | 7,857원 | 9,869원 | 6,223원 |
 
 두 에이전트 모두 모든 협상을 성사시켰고, Kanana 2 에이전트는 사람의 4분의 1 턴 만에 끝냈다. 에이전트의 합의 가격은 전부 판매자 최소가와 구매자 예산 사이였다.
-
-## 데모
-
-대회 때 만든 프로토타입의 시연 영상이다. 판매자와 구매자의 조건, 두 에이전트의 추론이 한 화면에 모두 보이는 전지적 시점으로, 각 로직이 동작하는지 확인하기 위한 화면이다. 네 번째 턴에서 구매자 에이전트의 답이 검증기에 반려되고, 다시 쓴 답이 전달되는 과정이 나온다.
-
-<Video src="/videos/secondhand-negotiation-agent/prototype.mp4" poster="/videos/secondhand-negotiation-agent/prototype-poster.jpg" label="톡딜 프로토타입 시연 영상" width={560} />
-
-아래는 같은 협상을 구매자 한 사람의 입장에서 다시 본 것이다. 대화와 에이전트의 생각은 영상에 나온 그대로이고, 앱 화면은 설계한 유저 시나리오에 맞춰 그린 것이다.
-
-<PhoneDemo id="talkdeal-buyer.ko" />
 
 ## 한계점 및 향후 과제
 

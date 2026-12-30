@@ -18,6 +18,16 @@ By 2023 the second-hand market in Korea had grown [more than eight times over](h
 
 Seen through George Akerlof's [market for lemons](https://doi.org/10.2307/1879431) theory, this harm and conflict begin at the negotiation stage, where information asymmetry and a lack of trust are everywhere. So our goal is to build an agent that negotiates on the user's behalf inside the range between the seller's minimum price and the buyer's maximum price (the ZOPA), and helps close a deal quickly and reasonably without the time and emotional cost.
 
+## Demo
+
+This is a recording of the prototype we built for the competition. It shows everything on one screen: both sides' conditions and both agents' reasoning. We built it that way to check that each piece of the logic works. On the fourth turn the checker sends the buyer agent's reply back, and the reply it writes again goes through.
+
+<Video src="/videos/secondhand-negotiation-agent/prototype.mp4" poster="/videos/secondhand-negotiation-agent/prototype-poster.jpg" label="Recording of the TalkDeal prototype" width={560} />
+
+Below is the same negotiation as a single buyer would see it. The conversation and the agent's reasoning are the ones in the recording. The app screens are drawn to the user scenario we designed.
+
+<PhoneDemo id="talkdeal-buyer" />
+
 ## Architecture
 
 It is built on [NegotiationArena](https://github.com/vinid/NegotiationArena), a framework for running negotiations between LLM agents.
@@ -49,16 +59,6 @@ We compared three kinds of negotiators on one trade: a used iPhone 12 mini, with
 | Spread of agreed prices (standard deviation) | ₩7,857 | ₩9,869 | ₩6,223 |
 
 Both kinds of agents closed every negotiation, and the Kanana 2 agents did it in a quarter of the turns people needed. Every agent deal landed between the seller's minimum and the buyer's budget.
-
-## Demo
-
-This is a recording of the prototype we built for the competition. It shows everything on one screen: both sides' conditions and both agents' reasoning. We built it that way to check that each piece of the logic works. On the fourth turn the checker sends the buyer agent's reply back, and the reply it writes again goes through.
-
-<Video src="/videos/secondhand-negotiation-agent/prototype.mp4" poster="/videos/secondhand-negotiation-agent/prototype-poster.jpg" label="Recording of the TalkDeal prototype" width={560} />
-
-Below is the same negotiation as a single buyer would see it. The conversation and the agent's reasoning are the ones in the recording. The app screens are drawn to the user scenario we designed.
-
-<PhoneDemo id="talkdeal-buyer" />
 
 ## Limitations and future work
 

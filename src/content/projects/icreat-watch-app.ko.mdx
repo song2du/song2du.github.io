@@ -20,6 +20,10 @@ iCReaT(Integrated Clinical Research and Trial management system)는 질병관리
 
 따라서 과제의 목표는 Galaxy Watch에서 수집한 심박수 등의 라이프로그 데이터를 iCReaT 서버로 안정적으로 전송하는 파이프라인을 구축하는 것이다.
 
+## 데모
+
+<Video src="/videos/icreat-watch-app/demo.mp4" poster="/videos/icreat-watch-app/demo-poster.jpg" label="iCReaT DCT 워치 앱 시연 영상" width={560} />
+
 ## 전체 아키텍처
 
 시스템은 워치 앱, 폰 앱, 서버로 이루어진다. 폰 앱은 임상시험 참여자가 증례기록서를 입력하고 일정과 알림을 받는 기존의 iCReaT DCT 앱이다. 워치 앱이 측정한 값을 블루투스로 폰에 보내면, 폰 앱은 받은 값을 먼저 로컬 DB에 저장하고 Wi-Fi에 연결되었을 때 30분 주기로 서버에 묶어 보낸다. 나는 이 중 워치 앱을 담당했다.
@@ -68,10 +72,6 @@ iCReaT(Integrated Clinical Research and Trial management system)는 질병관리
 | 폰에 저장되었으나 서버에 수신되지 않은 심박수         | 없음       |
 
 결측의 71.3%는 충전, 미착용 같은 사용자 활동에서, 17.4%는 배터리 방전에서 비롯되었다. 나머지 11.3%는 30분 미만의 짧은 결측으로, 원인을 분류하지 않았다. PPG와 SpO2는 9명 모두에게서 수집되었다.
-
-## 데모
-
-<Video src="/videos/icreat-watch-app/demo.mp4" poster="/videos/icreat-watch-app/demo-poster.jpg" label="iCReaT DCT 워치 앱 시연 영상" width={560} />
 
 ## 한계점 및 향후 과제
 
