@@ -8,14 +8,16 @@ export function ProjectItem({ project: p }: { project: Project }) {
   const languages = [p.lang, ...p.translations.map((t) => t.lang)];
   return (
     <article>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+      {/* The period and languages always sit on their own line under the title, so a long title
+          and a short one look the same. */}
+      <div>
         <h3 lang={p.lang} className="font-semibold leading-snug">
           <Link href={`/projects/${p.slug}/`} className="transition-colors hover:text-accent">
             {p.title}
           </Link>
           {p.draft && <DraftBadge />}
         </h3>
-        <span className="text-xs tabular-nums text-faint">
+        <span className="block text-xs tabular-nums text-faint">
           {p.period ?? formatDate(p.date, "short")}
           {/* Only worth mentioning when it isn't the default English-only project. */}
           {(languages.length > 1 || p.lang !== "en") && (
