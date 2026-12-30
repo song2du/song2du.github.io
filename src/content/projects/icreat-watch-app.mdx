@@ -1,0 +1,76 @@
+---
+# The Korean version (icreat-watch-app.ko.mdx) was written first and this file follows it.
+# Change both together. Notes on sources are in the Korean file.
+title: "A Watch App for iCReaT DCT"
+summary: "A Wear OS app that keeps collecting biosignals from a Galaxy Watch and sends them to the phone, without the trial participant having to do anything"
+date: 2026-12-30
+period: "2026.04 – 2026.12"
+tags: [Wear OS, Kotlin, Samsung Health Sensor SDK, wearables, clinical trials]
+selected: true
+---
+
+## Background and goal
+
+iCReaT (Integrated Clinical Research and Trial management system) is a clinical research management platform run by the Korea Disease Control and Prevention Agency (KDCA). Clinical research institutions use it to collect and manage participants' data. But lifelog data from commercial wearables such as the Galaxy Watch (heart rate, HRV, activity, and so on) was not connected to it, so researchers had to check that data by hand or manage it in a separate system.
+
+So the goal of the project is to build a pipeline that reliably sends lifelog data collected on a Galaxy Watch, such as heart rate, to the iCReaT server.
+
+## Architecture
+
+The system is made up of a watch app, a phone app, and a server. The phone app is iCReaT DCT, an existing app in which clinical trial participants fill in case report forms and get their schedule and notifications. The watch app sends what it measures to the phone over Bluetooth. The phone app first saves the values in a local database, and when it is on Wi-Fi it sends them to the server in batches every 30 minutes. Of these, I was in charge of the watch app.
+
+<Figure
+  src="/images/icreat-watch-app/architecture.png"
+  alt="System architecture. Heart rate, PPG, SpO2, and Samsung Health data go from the Galaxy Watch to the Android phone over Bluetooth, and from the phone to the server over Wi-Fi"
+  caption="System architecture"
+  width={560}
+/>
+
+The watch app measures three signals with the Samsung Health Sensor SDK and sends them to the phone with the Wearable Data Layer API.
+
+| Signal | How it is measured | When it is sent |
+| --- | --- | --- |
+| Heart rate | Continuously | As soon as each value arrives |
+| PPG (green channel) | Continuously | In 200 ms batches |
+| SpO2 | One measurement at a time | Once when collection starts, then whenever the phone asks |
+
+To keep the participant's involvement to a minimum, I made collection run in a foreground service. Once the participant opens the app a single time and grants the permissions, collection continues even after the screen is closed. The service also starts again by itself when the watch is turned back on after running out of battery, or when the app is updated.
+
+The hardest part of this architecture was keeping real-time collection going in the foreground service. When the screen turns off, the SDK hands over heart rate in batches of about 10 seconds. At first the app used only the last value of each batch, so almost no heart rate reached the phone while the screen was off.
+
+So I changed the app to ask the SDK for the values it is holding every 10 seconds whenever no value has arrived for more than 3 seconds, and to send a batch to the phone spread out at about one value per second. This is because the phone app marks the watch as not worn when the gap between values is 5 seconds or more.
+
+Even so, while the screen is off, Samsung's power management (Freecess) freezes the app about every 15 seconds, and transmission can stop for up to about 12 seconds. I tried a foreground service, a wake lock, a battery optimization exemption, and the background sensor permission, but the problem remained.
+
+## My role
+
+I was in charge of developing the watch app.
+
+First I built an app made up of the Samsung Health Sensor SDK connection, continuous measurement of heart rate and PPG, and transmission to the phone. Then I separated collection from the app screen and moved it into a foreground service.
+
+I gave the final presentation for Task 1 at the Korea National Institute of Health in Osong, Chungbuk, and I was in charge of writing the paper that reports the project's results.
+
+## Experiment and evaluation
+
+Ten participants wore the watch for up to three days of daily life. We left out one participant whose phone database was corrupted and analyzed the data of the other nine, using heart rate as the basis.
+
+| Metric | Result |
+| --- | --- |
+| Minute-level collection rate (share of minutes with at least one heart rate record) | 67.3% on average |
+| Adjusted collection rate (while the watch was worn and had battery left) | 94.4% on average |
+| Gaps of 30 minutes or longer classified as software errors | None |
+| Heart rate samples saved on the phone but not received by the server | None |
+
+Of the missing data, 71.3% came from user activity such as charging or not wearing the watch, and 17.4% from the battery running out. The remaining 11.3% was short gaps of under 30 minutes, whose causes we did not classify. PPG and SpO2 were collected from all nine participants.
+
+## Demo
+
+<Video src="/videos/icreat-watch-app/demo.mp4" poster="/videos/icreat-watch-app/demo-poster.jpg" label="Recording of the iCReaT DCT watch app demo" width={560} />
+
+## Limitations and future work
+
+The watch app sends each value to the phone right away without saving it, so values measured while the phone is disconnected cannot be recovered. In the experiment, two participants had noticeably frequent gaps of under 30 minutes, and disconnections may be part of the reason. A next step is to store values on the watch temporarily and send them when the connection comes back.
+
+The brief breaks in transmission while the screen is off were not fully removed, and I checked this only on a Galaxy Watch5.
+
+The experiment was a pilot with nine participants over at most three days, and the collection metrics were based on heart rate only. It needs a longer evaluation with real clinical trial participants.
