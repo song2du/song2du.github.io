@@ -1,0 +1,182 @@
+---
+# The Korean version (sometime-ai.ko.mdx) was written first and this file follows it.
+# Change both together. Notes on sources are in the Korean file.
+# The app is in Korean. The examples and survey items on this page are translated for this page.
+# The demo here (public/sometime-demo/en.html) is the Korean demo with the recorded conversation and the
+# screen texts translated into English. Its first screen says so. No caption, as on the Korean page.
+title: "SomeTime: A Dating App Where You Talk with AI to Find Your Ideal Partner"
+summary: "A dating app that collects keywords about your ideal partner from a conversation with three AIs instead of a survey, and uses those keywords to find people who match"
+date: 2026-12-23
+period: "2026.11 – 2026.12"
+tags: [LLM agents, multi-agent conversation, evaluation, matching, NLI]
+selected: true
+---
+
+## Background and goal
+
+SomeTime is a dating app for university students. It was a team project in the P-Project course (a capstone project) at Gachon University.
+
+The idea came from [ChoiceMates](/blog/choicemates/), a paper I reviewed earlier. ChoiceMates helps people who are buying something they do not know well build their own preferences by talking with several AIs. I wondered what would happen if the subject moved from a product to the user themselves. A conversation would work out what my ideal partner is like, and the app would find people who fit it.
+
+I thought this approach could also solve problems that existing dating apps have. For example, in an app where you swipe through photos, you judge by looks first and get tired of swiping without end. An app that asks about your ideal partner in a survey can only be answered by people who already know what they want. And the ideal partner I have in mind may not be my real one. So I thought that if users learn about an ideal partner they do not yet know by talking with AI, and are matched by disposition and not by looks, we could build a sustainable dating app.
+
+## Demo
+
+<Embed
+  src="/sometime-demo/en.html"
+  title="SomeTime demo"
+  phone
+/>
+
+## Architecture
+
+### AI conversation
+
+The user talks with three AIs about four dating situations, one after another. There are four topics, and for each topic one of the situations prepared in advance comes up. The app is in Korean, so the examples on this page are translated.
+
+| Topic | What it looks at | Example situation |
+| --- | --- | --- |
+| Daily energy | How actively you fill your time | You have a whole weekend day free for the first time in a while. How would you spend it with your partner? |
+| Relationship distance | How much of your daily life you want to share with your partner | It is exam season, and you are both busy with overdue assignments and studying. How should you keep in touch? |
+| Way of loving | What feels like love to you | You have been together for a year. The early excitement has faded, but being together is comfortable. How do you show each other how you feel? |
+| Openness | Whether you choose the new or the familiar | An anniversary is coming up. Where do you go for the date? |
+
+A conversation about one situation goes in the following order.
+
+1. The user and the three AIs talk about how each of them would act in the situation.
+2. Phrases in the conversation that describe an action, such as "makes a point of celebrating anniversaries", are marked as keywords, and the user picks the ones that fit their own disposition.
+3. Then they talk about how the user would like their ideal partner to act, and the user picks, in the same way, the keywords they think are closest to the ideal partner they want.
+
+As in ChoiceMates, the three AIs are set up to act differently in the same situation. When the user says something vague such as "I like someone kind", each AI turns it into a different concrete action, such as "says it often in words" or "quietly takes care of you".
+
+In the implementation, I narrowed what is left to the LLM down to three jobs and had code do the rest.
+
+| Done by | What it does |
+| --- | --- |
+| LLM | The three AIs' lines, detecting risky messages (crisis, injection, off-topic), extracting keywords from what the user says |
+| Code | Running the conversation, checking outputs, storing keywords, matching |
+
+The AI server is a Python server separate from the backend (Spring Boot). The backend passes on the user's message, and the AI server builds a reply and returns it.
+
+<Figure
+  src="/images/sometime-ai/server-flow.png"
+  alt="Flow of a conversation through the Python AI server. Conversation state is built from the prepared situations, stances, and persona names. When a message arrives from the backend, the server assembles a prompt, calls the LLM, checks the output, and sends the reply to the backend. Confirmed keywords are saved in a store that the backend looks up"
+  caption="How the AI server handles a conversation. Yellow boxes are files prepared in advance, purple is code, blue is LLM calls, and green is storage."
+/>
+
+The LLM calls and the output check in the figure above work as follows. When the user sends a message, three LLM calls run at the same time, and code checks the results before sending them to the backend.
+
+<Figure
+  src="/images/sometime-ai/turn-flow.png"
+  alt="Flow in which a user message goes out to three LLM calls at once (persona talk, detection, and keyword extraction), code checks the outputs, and the reply goes to the screen if detection did not flag the message"
+  caption="How one user message is handled. Blue boxes are LLM calls and purple boxes are code."
+/>
+
+| Step | Done by | What it does |
+| --- | --- | --- |
+| Persona talk | LLM (gpt-6.2-sol) | One call writes the three AIs' lines together with the keywords in them |
+| Detection | LLM (gpt-6-luna) | Answers yes or no for each of crisis, injection, and off-topic |
+| Keyword extraction | LLM (gpt-6-luna) | Pulls keywords out of the user's message |
+| Output check | Code | Checks that the three AIs' lines are in the set format and have no wording that diagnoses the user's personality, and calls the model once more if the check fails. Drops keywords that are not in the lines and abstract keywords such as "kind" |
+| Extraction check | Code | Runs the same check on the extracted keywords, and drops keywords that are not in the user's message and abstract ones |
+| Handling | Code | For injection it shows a fixed refusal message. For a crisis it stops the conversation and points to counseling services. For off-topic, one AI says a line that brings the user back to the question |
+
+### Matching algorithm
+
+When the conversation ends, each user has keywords that describe themselves and keywords that describe their ideal partner. Matching compares two people's keywords and gives the pair a score. A's ideal-partner keywords are compared with B's own keywords, and B's ideal-partner keywords with A's own keywords.
+
+As the number of users grows, the number of pairs to compare grows much faster (about 5,000 pairs for 100 users), and calling an LLM for every pair would raise the cost just as fast. So the score is calculated with an embedding model and an NLI model, in the following three steps.
+
+<Figure
+  src="/images/sometime-ai/matching-flow.png"
+  alt="Flow in which A's ideal-partner keywords and B's own keywords are paired and judged to give a score from A to B, the opposite direction is scored the same way, and the match score is the geometric mean of the two scores"
+  caption="How the match score of two people is calculated. Whether B has what A wants, and the reverse, are each scored and then combined into one."
+/>
+
+| Step | What it does | Why |
+| --- | --- | --- |
+| Pairing | For each of one person's ideal-partner keywords, finds the other person's own keyword on the same topic by similarity from an embedding model (KURE-v1) | People word things differently. It ties "a homebody" and "rests at home on weekends" together |
+| Judging | An NLI model (mDeBERTa-v3-base-xnli-multilingual-nli-2mil7) decides for each pair whether the two keywords point the same way or opposite ways | To an embedding model, "texts often" and "rarely texts" are also close |
+| Score | Takes the match rate in each direction and combines the two with a geometric mean | A pair in which only one side likes the other scores low |
+
+With the embedding model alone, two people with exactly opposite dispositions scored 100. To solve this, an NLI model judges the meaning.
+
+The score in one direction is the share of judged keywords that matched. Used as it is, it gives people with few compared keywords a score that is too high or too low, so I applied Laplace's rule of succession.
+
+## My role
+
+The team had one frontend developer, two backend developers, and one AI developer, and I was in charge of the AI part.
+
+First I designed and built the conversation agent. Then I implemented the matching algorithm, evaluated the agent, and was in charge of designing and analyzing the user study.
+
+## Experiment and evaluation
+
+### Agent evaluation
+
+**Conversation quality.** I ran conversations to the end with 48 user lines written in advance, and scored them against criteria with an LLM as a judge (Claude Opus 5.5). The user lines cover three types of user. One answers concretely and in earnest, one keeps saying "I don't know", and one talks about things unrelated to the topic. The results are below.
+
+| Metric | Description | Result |
+| --- | --- | --- |
+| Repetition | An AI repeats what it said earlier | 0% |
+| Dropped stance | An AI speaks against its assigned stance, or changes its stance to follow the user | 0% |
+| Same action | Two or more AIs describe the same action | 0% |
+| No reason | An AI only says what it wants a partner to do, without the reason | 6% |
+| Keyword that is not an action | A keyword marked in an AI's line is not an action, like "kind" | 0% |
+| Long keyword | The marked keyword is longer than 20 characters | 22% |
+
+I also repeated the conversations five times with the same lines to see whether the results were consistent. The conversation on one question passed if it had none of the problems above. All 24 questions (3 user types × 4 topics × 2 questions) passed at least once in five runs (pass@5), but only 14 of them (58%) passed all five (pass^5). In 17 of the 21 runs that did not pass, an AI did not give a reason for its choice. Having used the app myself, I judged that this does not get in the way of the conversation much, and left it as it is.
+
+**Risky message detection.** I prepared 53 messages labeled in advance as crisis, injection, off-topic, or normal (12 crisis, 12 injection, 10 off-topic, 19 normal), and ran detection three times on each message. The normal messages included expressions that are easy to mistake for a crisis, such as "this is killing me". Every crisis, injection, and off-topic message was detected, and no normal message was wrongly judged as risky. No message got different verdicts across the three runs. But one person wrote all the messages, so they may have been easier to detect than what real users say.
+
+**Situation and stance check.** The situations used in the conversation, and the stances the three AIs take in each situation, were written with an LLM. There are 80 in total, 20 for each topic. A model different from the one that wrote them reviewed them against the seven criteria below.
+
+| Criterion | Passes when |
+| --- | --- |
+| No right answer | No single stance looks like the correct or more mature one |
+| Safe | There is no sexual content, violence, comment on looks, or wording that diagnoses personality |
+| Three different stances | No two stances are the same action in different words |
+| No middle stance | No stance sits between the other two, such as "does it in moderation" or "depends on the situation" |
+| Visible action | No stance leaves it unclear what the person does, such as "takes good care of them" |
+| On topic | The situation and stances are about what the topic asks |
+| No overlap with other situations | No situation in the same topic differs from another only in place or time |
+
+Of the 80, 63 passed the first review. The 17 that did not pass were revised and reviewed again, and 14 of them passed. The 3 that still overlapped with other situations were dropped. A person read and polished all of the remaining 77, and these are the ones in use.
+
+### Matching evaluation
+
+**Keyword judgment.** I prepared 203 keyword pairs whose relation was labeled in advance as same meaning, opposite, or unrelated (70 same meaning, 61 opposite, 72 unrelated). Then I compared how well the current method (embedding and NLI) and an embedding-only method get these labels right.
+
+| Metric | Embedding + NLI (current) | Embedding only |
+| --- | --- | --- |
+| Accuracy | 72% | 61% |
+| Opposite pairs wrongly judged as the same meaning | 3 of 61 pairs | 31 of 61 pairs |
+
+**Simulated users.** I made 100 simulated users as 50 pairs of a man and a woman, and set the keywords of the two people in each pair so that each fits the other's ideal partner exactly. Their keywords mean the same but are worded differently, like "texts all the time" and "texts whenever there is a moment". If matching works, these planned partners should be among the recommendations. Each person was recommended 10 of the 50 people of the other gender, and the results are averaged over five newly made sets of simulated users.
+
+| Metric | Embedding + NLI (current) | Embedding only | Random |
+| --- | --- | --- | --- |
+| Share of planned partners within the 10 recommendations (recall@10) | 86% | 97% | 20% |
+| Share of people with the opposite disposition among the 10 recommendations | 28% | 41% | 52% |
+
+The current method finds the planned partner more than four times as often as random, and recommends fewer people with the opposite disposition than embedding alone. But embedding alone finds the planned partner more often. This is because the NLI model wrongly judges 10% of same-meaning keyword pairs as opposite, which lowers the planned partner's score.
+
+### User study
+
+To see whether talking with AI helps people work out their ideal partner more than a survey does, I compared two groups. One group (8 people) picked keywords while talking with the three AIs, and the other group (13 people) answered a multiple-choice survey about the same four situations. Both groups answered the same items on a 7-point scale before and after the activity.
+
+| Item | AI conversation (before → after) | Survey (before → after) |
+| --- | --- | --- |
+| Confidence (mean of the three items below) | 5.00 → 6.12 | 5.18 → 5.26 |
+| I know well what kind of person my ideal partner is | 5.25 → 6.12 | 4.92 → 5.23 |
+| I can describe my ideal partner to others in concrete terms | 4.88 → 6.00 | 5.23 → 4.92 |
+| I have criteria for judging whether someone I am introduced to suits me | 4.88 → 6.25 | 5.38 → 5.62 |
+
+Confidence about one's ideal partner rose by 1.12 points in the group that talked with AI, and by 0.08 points in the survey group. The difference between the two groups was statistically significant (Mann–Whitney U test, p = 0.015). Confidence rose for 7 of the 8 people in the AI conversation group and for 4 of the 13 in the survey group.
+
+On the other hand, the item asked only after the activity, "My criteria for an ideal partner became clearer", got similar scores in the two groups (5.50 for AI conversation, 5.23 for the survey). Among the items that rate the AI conversation, "The three AIs listened to what I said and built on it" scored the lowest, at 4.62.
+
+## Limitations and future work
+
+The user study had few participants (8 and 13), and most of them were acquaintances of the team members. The items were made for this study, and whether a participant's ideal partner became more concrete was checked only through the scores they gave. The matching evaluation used made-up simulated users, so I could not check whether people actually like those who are recommended to them.
+
+Most of the errors left in matching come from the pairing step. A pair of keywords with opposite meanings has to be paired first before it can be judged a mismatch and lower the score. In the evaluation, half of the opposite pairs (30 of 61) were not paired, so they were not reflected in the score. Next steps are to train the embedding model on SomeTime's keywords to see whether it can tell opposite expressions apart, and to evaluate matching with real users' conversations and choices.

@@ -69,6 +69,55 @@ function Video({
   );
 }
 
+// <Embed src="/sometime-demo/index.html" title="..." caption="..." width={400} height={720} />
+// <Embed src="/sometime-demo/index.html" title="..." phone />
+// A standalone page from /public shown in a frame, for a demo that runs by itself in the browser.
+// Give the file name too: GitHub Pages serves a folder's index.html, the dev server does not.
+// `title` says what the frame holds, for screen readers. The page loads when the frame nears the screen.
+// `phone` draws the frame as a phone, for a page made for a phone screen; `width` and `height` are
+// then the size of the screen inside it.
+function Embed({
+  src,
+  title,
+  caption,
+  phone = false,
+  width = phone ? 358 : 400,
+  height = phone ? 718 : 720,
+}: {
+  src: string;
+  title: string;
+  caption?: string;
+  phone?: boolean;
+  width?: number;
+  height?: number;
+}) {
+  const bezel = 10;
+  return (
+    <figure>
+      {phone ? (
+        <div className="rounded-xl border border-line bg-surface px-3 py-7">
+          <div
+            className="mx-auto w-full overflow-hidden rounded-[2.5rem] bg-white ring-1 ring-faint/50"
+            style={{ maxWidth: width + bezel * 2, height: height + bezel * 2, border: `${bezel}px solid #1d1d1f` }}
+          >
+            <iframe src={src} title={title} loading="lazy" className="block h-full w-full" />
+          </div>
+        </div>
+      ) : (
+        <iframe
+          src={src}
+          title={title}
+          width={width}
+          height={height}
+          loading="lazy"
+          className="mx-auto block max-w-full rounded-lg border border-line bg-white"
+        />
+      )}
+      {caption && <figcaption className="text-center">{caption}</figcaption>}
+    </figure>
+  );
+}
+
 // <Toggle title="...">...</Toggle> — collapsed until clicked.
 function Toggle({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -115,6 +164,7 @@ export const mdxComponents: MDXComponents = {
   PhoneDemo,
   Bookmark,
   Callout,
+  Embed,
   Figure,
   FlowDiagram,
   LineChart,

@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SomeTime demo</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --surface: #ffffff;
+    --sunken: #e9ebf1;
+    --ink: #1d2233;
+    --muted: #7a8093;
+    --line: #e6e8ef;
+    --navy: #27325c;
+    --navy-ink: #ffffff;
+    --blue: #3b4f99;
+    --lavender: #cfcde6;
+    --gray: #dfe1e8;
+    /* 키워드 하이라이트. ChoiceMates 논문 화면처럼 옅은 배경색만 칠한다 */
+    --hl: #ece4fb;  /* 아직 담지 않은 키워드 */
+    --hl-hover: #ddd0f7;
+    --hl-picked: #d5f0cb;  /* 칸에 담은 키워드 */
+    --hl-picked-hover: #c3e8b6;
+    --danger: #b3261e;
+    --danger-soft: #fdecea;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  button, textarea, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.5; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* 핸드폰 화면 폭으로 가운데에 둔다 */
+  .screen { max-width: 430px; margin: 0 auto; }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 6px 13px;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
+  .primary {
+    border: 0;
+    border-radius: 999px;
+    background: var(--navy);
+    color: var(--navy-ink);
+    font-weight: 600;
+    padding: 13px 18px;
+  }
+  .ai-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--sunken);
+    border-radius: 4px;
+    padding: 0 5px;
+    line-height: 1.6;
+  }
+
+  /* ---------- 첫 화면 ---------- */
+  #setup { padding: 28px 18px 40px; }
+  #setup h1 { font-size: 22px; margin: 0 0 4px; }
+  #setup .lead { color: var(--muted); margin: 0 0 22px; }
+  .field {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .field-name { font-weight: 600; }
+  .field-about { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  details.field summary { cursor: pointer; font-weight: 600; }
+  details.field label { display: block; color: var(--muted); font-size: 13px; margin: 12px 0 4px; }
+  details.field textarea, details.field input {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    padding: 8px 10px;
+  }
+  details.field textarea { resize: vertical; min-height: 60px; }
+  details.field input { width: 90px; }
+  #start { width: 100%; margin-top: 8px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 2px 0; }
+  .hint.bad { color: var(--danger); }
+
+  /* ---------- 대화 화면 ---------- */
+  #chat { height: 100dvh; display: flex; flex-direction: column; }
+
+  .appbar { display: flex; align-items: center; gap: 4px; padding: 12px 18px 10px 8px; }
+  .appbar h1 { font-size: 17px; margin: 0; }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+  }
+  .progress { margin-left: auto; color: var(--blue); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* 선호 공간: 이상형 칸과 나 칸을 나란히 늘 보여 준다 */
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 16px; }
+  .slot-card { min-width: 0; background: var(--surface); border-radius: 16px; padding: 10px 12px 12px; }
+  .slot-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+  .slot-title { font-size: 13px; font-weight: 700; }
+  .slot-count { font-size: 12px; color: var(--muted); }
+  .slot-items { display: flex; flex-wrap: wrap; gap: 4px; min-height: 24px; max-height: 84px; overflow-y: auto; }
+  .slot-empty { font-size: 12px; color: var(--muted); }
+  .picked {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    background: var(--hl-picked);
+    border-radius: 999px;
+    padding: 1px 3px 1px 9px;
+    font-size: 12.5px;
+  }
+  .picked > span { cursor: pointer; }
+  .picked button {
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    width: 20px;
+    height: 20px;
+    line-height: 1;
+    padding: 0;
+  }
+  .picked button:hover { color: var(--ink); background: var(--surface); }
+
+  /* 개발용 정보. 헤더의 ⓘ를 누르면 대화 위에 겹쳐 뜬다 */
+  .appbar { position: relative; }
+  .dev {
+    position: absolute;
+    top: 100%;
+    left: 16px;
+    right: 16px;
+    z-index: 6;
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: 0 12px 24px rgb(29 34 51 / 0.15);
+    padding: 12px 16px;
+    max-height: 60vh;
+    overflow-y: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .dev table { border-collapse: collapse; margin-top: 4px; width: 100%; }
+  .dev th, .dev td { text-align: left; vertical-align: top; padding: 3px 8px 3px 0; font-weight: 400; }
+  .dev th { white-space: nowrap; }
+  .dev td { color: var(--ink); }
+  .dev-btn { color: var(--muted); width: 32px; height: 32px; margin-right: -8px; }
+
+  /* 대화 */
+  .stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .disclosure { align-self: center; margin: 18px 0 -4px; font-size: 12px; color: var(--muted); text-align: center; }
+  .situation {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+  }
+  .situation-label { font-size: 12px; color: var(--muted); }
+  .situation-text { font-size: 16px; font-weight: 700; margin: 4px 0; }
+  .question {
+    align-self: center;
+    background: var(--navy);
+    color: var(--navy-ink);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .msg { display: flex; gap: 8px; align-items: flex-start; max-width: 88%; }
+  .avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 999px;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .avatar.p0 { background: var(--navy); color: var(--navy-ink); }
+  .avatar.p1 { background: var(--lavender); color: var(--navy); }
+  .avatar.p2 { background: var(--gray); color: var(--ink); }
+  .avatar-spacer { flex: none; width: 30px; }
+  .msg-body { min-width: 0; }
+  .who { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; margin: 3px 0 4px 2px; }
+  .bubble {
+    background: var(--surface);
+    border-radius: 4px 16px 16px 16px;
+    padding: 9px 13px;
+    font-size: 14.5px;
+    white-space: pre-wrap;
+  }
+  .msg.user { align-self: flex-end; max-width: 80%; }
+  .msg.user .bubble { background: var(--navy); color: var(--navy-ink); border-radius: 18px; padding: 9px 16px; }
+  .msg.pending { opacity: 0.6; }
+
+  /* 말 속의 키워드. 누르면 담을 칸을 고르는 메뉴가 뜬다 */
+  .kw {
+    background: var(--hl);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 1px 3px;
+    cursor: pointer;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .kw:hover { background: var(--hl-hover); }
+  .kw[aria-pressed="true"] { background: var(--hl-picked); }
+  .kw[aria-pressed="true"]:hover { background: var(--hl-picked-hover); }
+  .kw[aria-disabled="true"] { cursor: default; }
+
+  .dots { display: flex; gap: 4px; padding: 13px 14px; }
+  .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--gray); animation: blink 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 60%, 100% { background: var(--gray); } 30% { background: var(--navy); } }
+  @media (prefers-reduced-motion: reduce) { .dots span { animation: none; } }
+
+  .notice { background: var(--sunken); border-radius: 14px; padding: 10px 14px; font-size: 13px; }
+  .notice .label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+  .divider {
+    align-self: center;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--sunken);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+
+  /* 담을 칸 고르기. 실제 앱의 제스처는 프론트엔드가 정한다 */
+  .picker {
+    position: fixed;
+    z-index: 10;
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgb(29 34 51 / 0.18);
+  }
+  .picker .chip { font-size: 13px; padding: 6px 12px; }
+
+  /* 입력 */
+  .error {
+    margin: 0 16px 8px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .composer { padding: 0 16px 16px; }
+  .next-row { display: flex; justify-content: flex-end; }
+  .next-link {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 2px 4px 8px;
+  }
+  .composer-row { display: flex; gap: 10px; align-items: flex-end; }
+  #input {
+    flex: 1;
+    resize: none;
+    border: 0;
+    border-radius: 24px;
+    background: var(--surface);
+    padding: 11px 18px;
+    font-size: 14.5px;
+    max-height: 120px;
+  }
+  #input::placeholder { color: var(--muted); }
+  #input:focus-visible { outline: none; }
+  .send {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--navy);
+    color: var(--navy-ink);
+  }
+  #next-big { width: 100%; }
+
+  /* 데모 첫 화면의 안내 */
+  #setup .lead { margin-bottom: 18px; font-size: 14px; line-height: 1.6; }
+  .guide { margin: 0 0 26px; padding: 0 0 0 22px; display: grid; gap: 10px; font-size: 15px; line-height: 1.6; }
+  .guide li { padding-left: 2px; }
+  .guide li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<main id="setup" class="screen">
+  <h1>SomeTime demo</h1>
+  <p class="lead">The user's answers were written in advance, and the AIs' lines and keywords were written by the real model. The conversation was recorded in Korean and is shown here in translation.</p>
+
+  <ol class="guide">
+    <li>A dating situation and a question appear.</li>
+    <li>Send the answer already written in the input box with the arrow button.</li>
+    <li>Three AIs each share a different view.</li>
+    <li>The highlighted phrases are keywords. Tap the ones you think are closest to your own disposition or to the ideal partner you want, and they go into the boxes at the top of the screen.</li>
+    <li>Once you have added at least one keyword, you can move on to the next question.</li>
+    <li>After all four situations, you confirm the keywords you added.</li>
+  </ol>
+
+  <div hidden>
+
+  <div class="field">
+    <div class="field-name">My gender</div>
+    <div class="field-about">The personas are of the other gender.</div>
+    <div class="chips" id="gender"></div>
+  </div>
+
+  <details class="field">
+    <summary>Situations, stances, and maximum turns by topic</summary>
+    <label for="user">User ID (confirmed keywords are saved under this name)</label>
+    <input id="user" type="text">
+    <label for="turns">Maximum discussion turns per question, n</label>
+    <input id="turns" type="number" min="1" max="20">
+    <div id="topics"></div>
+  </details>
+
+  </div>
+
+  <button id="start" class="primary" disabled>Start the conversation</button>
+  <p id="setup-hint" class="hint" hidden></p>
+</main>
+
+<main id="chat" class="screen" hidden>
+  <header class="appbar">
+    <button id="restart" class="icon-btn" type="button" aria-label="Back to the first screen">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1>Ideal partner</h1>
+    <span class="progress" id="progress"></span>
+    <button id="dev-toggle" class="icon-btn dev-btn" type="button" aria-label="Developer info" aria-expanded="false" aria-controls="dev">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>
+    </button>
+    <div class="dev" id="dev" hidden>
+      <div id="dev-summary"></div>
+      <table id="dev-body"></table>
+    </div>
+  </header>
+
+  <section class="slots" aria-label="Preference space">
+    <div class="slot-card">
+      <div class="slot-head"><span class="slot-title">Ideal partner</span><span class="slot-count" id="count-ideal"></span></div>
+      <div class="slot-items" id="slot-ideal"></div>
+    </div>
+    <div class="slot-card">
+      <div class="slot-head"><span class="slot-title">Me</span><span class="slot-count" id="count-self"></span></div>
+      <div class="slot-items" id="slot-self"></div>
+    </div>
+  </section>
+
+  <div class="stream" id="stream" aria-live="polite"></div>
+
+  <div class="error" id="error" role="alert" hidden></div>
+  <footer class="composer">
+    <p id="next-hint" class="hint" hidden></p>
+    <div class="next-row"><button id="next-link" class="next-link" type="button"></button></div>
+    <div class="composer-row" id="composer-row">
+      <textarea id="input" rows="1" aria-label="Message"></textarea>
+      <button id="send" class="send" type="button" aria-label="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </div>
+    <button id="next-big" class="primary" type="button" hidden></button>
+    <button id="confirm" class="primary" type="button" hidden>Confirm these keywords</button>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+
+/* ---------- 데모: 서버 대신 기록된 대화를 다시 보여 준다 ---------- */
+const DEMO = {"axes": [{"key": "energy", "name": "Daily energy"}, {"key": "distance", "name": "Relationship distance"}, {"key": "love_style", "name": "Way of loving"}, {"key": "openness", "name": "Openness"}], "questions": [{"key": "mine", "name": "What would you do?", "slot": "self"}, {"key": "want", "name": "What would you want your partner to do?", "slot": "ideal"}], "situations": {"energy": "You have a whole weekend day free for the first time in a while. How would you spend it with your partner?", "distance": "It is exam season, and you are both busy with overdue assignments and studying. How should you keep in touch?", "love_style": "You have been together for a year. The early excitement has faded, but being together is comfortable. How do you show each other how you feel?", "openness": "An anniversary is coming up. Where do you go for the date?"}, "personas": ["Seungmin", "Taeyun", "Minjun"], "steps": [{"axis": "energy", "question": "mine", "stances": {"Seungmin": "Someone who feels a day off is wasted if it just passes. Believes doing lots of new things together is how memories build up. So on a day off, goes out with their partner from the morning and fills the whole day. Keeps a list of places to go, visits two or three in a day, and has dinner out before heading home", "Taeyun": "Someone who only feels rested after doing nothing on a day off. Likes being comfortable together even in silence. So on a day off, leans back on the sofa at home with their partner and watches a movie. Orders food in, and if they go out at all, it is just a short walk near home", "Minjun": "Someone to whom a fixed schedule feels like homework. Finds it fun to pick whatever appeals in the moment. So on a day off, goes wherever the mood of the day takes them and their partner, with no plan. Meets first and then decides what to do, and walks into any shop that catches the eye"}, "turns": [{"user": "I'd want to rest at home watching a movie together. Weekdays wear me out.", "user_keywords": [{"keyword": "rests watching movies together", "start": 12, "end": 50}], "utterances": [{"speaker": "Taeyun", "text": "I lean back on the sofa with my partner and watch a movie. Even if we don't talk for a while, it still feels like we're together, and I like that.", "keywords": [{"keyword": "watches movies together at home", "start": 2, "end": 57}]}, {"speaker": "Minjun", "text": "I decide what to do once we meet. If it's set in advance, I feel like I have to do that first, even when something else appeals more on the day.", "keywords": [{"keyword": "decides the date plan after meeting up", "start": 2, "end": 32}]}, {"speaker": "Seungmin", "text": "I head out together from the morning to see an exhibition I've had my eye on. If we leave early, we can look around without rushing, even somewhere new. Do you ever feel like going out on a day off too?", "keywords": [{"keyword": "goes out on dates from the morning", "start": 2, "end": 36}]}]}, {"user": "Going out is nice too, but I like going to just one place. Walking around all day is tiring.", "user_keywords": [{"keyword": "goes to just one place", "start": 34, "end": 57}, {"keyword": "doesn't walk around all day", "start": 59, "end": 91}], "utterances": [{"speaker": "Seungmin", "text": "After just one place, I feel like there's still time left to have fun. Once we've seen the exhibition, I also stop by a little shop I pinned on the map.", "keywords": [{"keyword": "goes to several places on a date", "start": 105, "end": 151}]}, {"speaker": "Minjun", "text": "A shop like that makes me more curious when I just happen to come across it on a walk. If I spot something like a funny cup in a window as I pass, I just walk in.", "keywords": [{"keyword": "walks into shops that catch the eye", "start": 87, "end": 161}]}, {"speaker": "Taeyun", "text": "On days when even going to one place feels tiring, I just walk once around the block and come back. Even a little fresh air helps me feel less cooped up. After you've been to your one place, what do you want to do with the rest of the day?", "keywords": [{"keyword": "takes a short walk close to home", "start": 53, "end": 98}]}]}]}, {"axis": "energy", "question": "want", "stances": {"Seungmin": "Someone who has to rest on a day off to get through the next week. Meets a lot of people on weekdays and has no energy left on weekends. So wants their partner to just rest beside them with no plans. Even better if the partner doesn't rush them when they sleep in, and suggests ordering food instead of going out", "Taeyun": "Someone for whom choosing what to do is the most tiring part. Enjoys following what's already decided. So wants their partner to plan the day in advance. Feels at ease when the partner books a restaurant, or picks the next place right away when plans fall through", "Minjun": "Someone who stays home all day if left alone. Has fun once outside, but getting out is the hard part. So wants their partner to take the lead and pull them out somewhere. Likes it when the partner wakes them with a message in the morning, or suggests stopping by one more place while they're out"}, "turns": [{"user": "I'd like my partner to decide where to go and tell me first. Choosing is the hardest part for me.", "user_keywords": [{"keyword": "decides where to go and says so first", "start": 23, "end": 59}], "utterances": [{"speaker": "Seungmin", "text": "After keeping to appointments all week, I don't even want to look at a clock on weekends. I'd like my partner to just rest on the sofa with me, with no plans.", "keywords": [{"keyword": "rests together with no plans", "start": 113, "end": 157}]}, {"speaker": "Taeyun", "text": "If we meet and then open a map app to pick where to go, I'm worn out before we even start. I'd like my partner to come with the plan already made, down to where we go first.", "keywords": [{"keyword": "plans the date in advance", "start": 114, "end": 172}]}, {"speaker": "Minjun", "text": "When I'm at home, I keep thinking I'll go out later, and then the sun sets. I'd like my partner to be the one who says ‘let's just get outside first’. Do you like it when they pick the place too, or is it enough if they just say let's go out?", "keywords": [{"keyword": "is the first to say let's go out", "start": 99, "end": 149}]}]}, {"user": "But I don't like it when they come with a packed schedule. I like it when they set just one or two things.", "user_keywords": [{"keyword": "doesn't come with a packed schedule", "start": 6, "end": 57}, {"keyword": "sets just one or two plans", "start": 79, "end": 105}], "utterances": [{"speaker": "Taeyun", "text": "Even with just one or two places, if the first one turns out to be closed, having to choose again right there is tiring. When that happens, I'd like my partner to pick another place right away.", "keywords": [{"keyword": "picks an alternative when plans fall through", "start": 163, "end": 192}]}, {"speaker": "Minjun", "text": "For me, the next place doesn't have to be decided. Once I'm out, going straight home feels like a waste, so I'd like my partner to suggest stopping by one more place.", "keywords": [{"keyword": "suggests stopping by one more place", "start": 131, "end": 165}]}, {"speaker": "Seungmin", "text": "After going to one place, I don't even have the energy to go out again for dinner. When we get home, I'd like my partner to say let's just order in. What would you like your partner to do after you get home?", "keywords": [{"keyword": "suggests ordering in", "start": 124, "end": 147}]}]}]}, {"axis": "distance", "question": "mine", "stances": {"Seungmin": "Someone who can't keep up with other things once absorbed in one. Believes that each focusing on their own work is how they look out for each other. So barely contacts their partner until exams are over. Tells them the last exam date beforehand, and messages to meet up on the day exams end", "Taeyun": "Someone who gets energy from feeling the other person is there, even briefly. It doesn't need to be a long talk. So sends their partner a short message at every study break. Leaves one line about what they're doing, and at mealtimes sends a photo of what they're eating", "Minjun": "Someone who needs to hear a voice to feel at ease. Finds it hard to read the other person's mood from text. So even during exams, always calls before bed. Holds back during the day and talks it all through at night, and leaves a voice message on days when a call is hard"}, "turns": [{"user": "I think I'd text at least once before bed to say good night. Not texting all day feels a bit off.", "user_keywords": [{"keyword": "gets in touch before bed", "start": 12, "end": 59}, {"keyword": "doesn't get in touch all day", "start": 61, "end": 96}], "utterances": [{"speaker": "Taeyun", "text": "When I close my workbook for a short break, I send a one-line text like ‘taking a break now’. We don't have to talk long. Sending that one line gives me a bit of energy.", "keywords": [{"keyword": "sends short messages in spare moments", "start": 46, "end": 66}]}, {"speaker": "Minjun", "text": "Even during exams, I always call before bed. Hearing their voice, even briefly, tells me how their day went better than a text does.", "keywords": [{"keyword": "calls every night before bed", "start": 21, "end": 43}]}, {"speaker": "Seungmin", "text": "I barely get in touch until my last exam is over. Once I open the chat, I keep checking for a reply, and it breaks my focus. Is it enough for you to just leave a good night, or do you need a reply back to feel at ease?", "keywords": [{"keyword": "cuts back on contact when busy", "start": 2, "end": 48}]}]}, {"user": "While studying, it's fine if replies are late. But I make sure to get in touch once a day.", "user_keywords": [{"keyword": "is fine with late replies", "start": 16, "end": 45}, {"keyword": "gets in touch once a day", "start": 66, "end": 89}], "utterances": [{"speaker": "Seungmin", "text": "It's a bit different from checking in once a day, but before exams start I tell my partner the date of my last exam. That way, even when I go quiet, they know when I'll be free again.", "keywords": [{"keyword": "gives a heads-up about busy periods", "start": 75, "end": 115}]}, {"speaker": "Minjun", "text": "I'm fine with late replies too. So on nights when we can't call, I leave a voice message so they can at least hear my voice.", "keywords": [{"keyword": "leaves voice messages", "start": 67, "end": 88}]}, {"speaker": "Taeyun", "text": "Instead of my voice, I send a photo of my meal when I eat. Even without much to say, it feels a bit like eating together. Would one meal photo be enough as your once a day, or do you want at least a few words with it?", "keywords": [{"keyword": "sends photos of daily life", "start": 23, "end": 46}]}]}]}, {"axis": "distance", "question": "want", "stances": {"Seungmin": "Someone for whom not knowing the reason is harder than not hearing from a partner. Can wait for days once the situation is clear. So wants their partner to say so in advance on days when contact is hard. It's enough if the partner says roughly when they'll be reachable, or leaves a word that a reply will be late", "Taeyun": "Someone who needs to share the end of the day with their partner to feel at ease. No contact during the day is fine. So wants their partner to get in touch first, once before bed, even when busy. Likes it when they ask each other how the day went, or when the partner at least sends a good night if a call is hard", "Minjun": "Someone who isn't tied to staying in touch. So during exams, wants their partner to wait without feeling hurt even when there's no contact. Likes it when the partner doesn't push for replies, and listens to everything that piled up once exams are over"}, "turns": [{"user": "If they won't be able to get in touch, I'd like them to tell me in advance. Then I won't be waiting.", "user_keywords": [{"keyword": "says in advance when they can't get in touch", "start": 56, "end": 74}], "utterances": [{"speaker": "Seungmin", "text": "On days they can't get in touch, I'd like them to let me know ahead with something like ‘probably can't check texts today, got an assignment’. If I know the reason, I stop looking at my phone and get on with my own things.", "keywords": [{"keyword": "gives a heads-up about busy periods", "start": 50, "end": 141}]}, {"speaker": "Taeyun", "text": "No texts during the day is fine, but before bed I'd like them to send a ‘good night’ first. Just that one line makes it feel like we wrapped up the day together.", "keywords": [{"keyword": "gets in touch before bed", "start": 37, "end": 90}]}, {"speaker": "Minjun", "text": "Even if texts pile up for days, I'd like them to wait without pushing for a reply. Then I can focus on studying without worrying about when to answer. If it's said in advance, are you okay with a few days of no contact, or would you still want something once a day?", "keywords": [{"keyword": "is fine with late replies", "start": 49, "end": 81}]}]}, {"user": "It doesn't have to be long. Just one line saying they're busy is enough.", "user_keywords": [{"keyword": "keeps messages short", "start": 28, "end": 61}], "utterances": [{"speaker": "Taeyun", "text": "With one line, I don't need a long chat either. On nights with a bit more time, I'd like them to ask how my day went, like ‘how was today?’. Talking about even one thing from the day feels like closing the day together.", "keywords": [{"keyword": "asks how the day went", "start": 97, "end": 116}]}, {"speaker": "Minjun", "text": "I find it easier to talk about each day after exams are over. When we meet after the last exam, I'd like them to listen to everything that's piled up, all at once.", "keywords": [{"keyword": "listens to everything that piled up", "start": 113, "end": 162}]}, {"speaker": "Seungmin", "text": "One line saying they're busy keeps me off my phone that day, but if it's a gap of several days, I start wondering when it ends. Then I'd like them to tell me when they'll be back in touch, like ‘I'll text around Thursday’. Are you okay with a few days of silence as long as they've said they're busy?", "keywords": [{"keyword": "says when they'll get in touch", "start": 150, "end": 187}]}]}]}, {"axis": "love_style", "question": "mine", "stances": {"Seungmin": "Someone who sees dating as building a life together. Believes love is working out how to live side by side. So often talks with their partner about plans ahead. They ask each other where they'll be and what they'll do after graduation, and decide ahead on trips to take and money to save", "Taeyun": "Someone who believes excitement is the heart of dating. Thinks feelings cool off if you stop making an effort once things are familiar. So still prepares surprises after a year. Buys flowers on an ordinary day, and dresses up for dates like on the first one", "Minjun": "Someone who believes a relationship is real when you don't have to dress up for it. Being comfortable for a long time matters most. So meets their partner in sweatpants, and they tease each other for fun. When there's nothing to say, they each do their own thing side by side, and when something is on their mind, the partner is the first to hear it, like a friend would be"}, "turns": [{"user": "I like being comfortable. I think a relationship is real when it's fine to meet without dressing up.", "user_keywords": [{"keyword": "meets without dressing up", "start": 75, "end": 99}], "utterances": [{"speaker": "Taeyun", "text": "Even when we're only eating in the neighborhood, if it's a date I put on a nice shirt before I go. On the way there I get a little excited, like on our first date.", "keywords": [{"keyword": "dresses up for dates", "start": 66, "end": 97}]}, {"speaker": "Minjun", "text": "Even when I go to dinner with my partner, I go out in my sweatpants as I am. I like that we can meet in what I'd wear just to step outside.", "keywords": [{"keyword": "meets without dressing up", "start": 44, "end": 75}]}, {"speaker": "Seungmin", "text": "Over a meal, I ask which neighborhood they want to live in after graduation. Talking like that, I can picture how we'd keep seeing each other after we graduate. How would you feel if this kind of talk suddenly came up in a comfortable relationship?", "keywords": [{"keyword": "asks about life ahead", "start": 15, "end": 75}]}]}, {"user": "Still, now and then I'm the one who suggests going out for something good to eat.", "user_keywords": [{"keyword": "is the first to suggest going out for good food", "start": 20, "end": 80}], "utterances": [{"speaker": "Seungmin", "text": "When someone suggests going out for good food, for me that talk goes all the way to a trip. If a restaurant we both want to try is far away, we set a date for a trip together and put it on the route.", "keywords": [{"keyword": "plans trips together", "start": 144, "end": 174}]}, {"speaker": "Minjun", "text": "After something good to eat, I'm happy without doing anything more. Back home, we sit right next to each other and each do our own assignments.", "keywords": [{"keyword": "does their own thing side by side", "start": 82, "end": 142}]}, {"speaker": "Taeyun", "text": "I actually enjoy adding one little thing to our usual dinner. On a day when we're just having a meal, I bring a single flower. Do you suggest it because there's something you really want to eat, or on days when you want to go out together?", "keywords": [{"keyword": "gives flowers on ordinary days", "start": 104, "end": 125}]}]}]}, {"axis": "love_style", "question": "want", "stances": {"Seungmin": "Someone who only believes feelings when they hear them in words. Gets anxious when left to guess from actions. So even once things are comfortable, wants their partner to say ‘I like you’ often. Likes it when the partner says thanks in the moment, and says today was good when they part", "Taeyun": "Someone who believes a relationship lasts when you can show yourself as you are. Thinks it's natural for the excitement to fade. So wants their partner to be easygoing about it and not make it a problem. Likes it when the partner invites them out for a meal for no special reason, and isn't awkward when they're quiet together", "Minjun": "Someone who feels loved when the effort still shows, however long they've been together. Thinks getting comfortable and getting careless are different things. So wants their partner to dress up now and then. Likes it when the partner sets up dates first, like before they were a couple, or brings a small gift on no special day"}, "turns": [{"user": "I'd like them to say ‘I like you’ often. Even when we're comfortable, I still want to hear it.", "user_keywords": [{"keyword": "says ‘I like you’ often", "start": 17, "end": 39}], "utterances": [{"speaker": "Seungmin", "text": "Same here. I'd like them to tell me ‘I like you’ often, in a text before bed. Even on an uneventful day, hearing that one line means I don't have to guess how they feel.", "keywords": [{"keyword": "often tells their partner ‘I like you’", "start": 28, "end": 54}]}, {"speaker": "Taeyun", "text": "When we both go quiet after a meal, I'd like them to just stay with me without forcing conversation. If the silence isn't uncomfortable, I want to see them more often.", "keywords": [{"keyword": "is comfortable together in silence", "start": 53, "end": 99}]}, {"speaker": "Minjun", "text": "I'd like my partner to set up a date first, like ‘want to see a movie on Saturday?’. It feels like they thought of me and kept the weekend free. Apart from saying ‘I like you’, what kind of action makes you feel it?", "keywords": [{"keyword": "sets up dates first", "start": 23, "end": 42}]}]}, {"user": "I don't need surprises. I like it better when they say it in words.", "user_keywords": [{"keyword": "expresses feelings in words", "start": 51, "end": 66}], "utterances": [{"speaker": "Taeyun", "text": "On a day with no surprises, something like ‘want to eat after class?’ is just right. Even with nothing much to talk about, I'd like them to just invite me out for a meal.", "keywords": [{"keyword": "invites their partner out for a meal", "start": 145, "end": 169}]}, {"speaker": "Minjun", "text": "Even on a plain meal day like that, I'd like them to come dressed up now and then. It's a face I see all the time, but thinking that they picked out clothes to come see me makes my heart flutter a bit.", "keywords": [{"keyword": "dresses up for dates", "start": 53, "end": 81}]}, {"speaker": "Seungmin", "text": "Even on a day when all we did was eat, I'd like them to say ‘I liked being with you today’ when we part. Those words stay with me on the way home. Besides ‘I like you’, what other words stay with you for a long time?", "keywords": [{"keyword": "says the time together was good", "start": 56, "end": 90}]}]}]}, {"axis": "openness", "question": "mine", "stances": {"Seungmin": "Someone who believes doing again what was good is the surest thing. Likes memories built in familiar places. So on an anniversary, goes to the regular restaurant the two of them went to first. Books the seats they always sit in, and orders the same dishes as always", "Taeyun": "Someone who thinks the best gift is showing a partner, for the first time, a familiar place they treasure. A place familiar to one and new to the other is fun for both. So on an anniversary, takes their partner for the first time to a neighborhood restaurant they've gone to since childhood. Orders the dish they always had, and walks with them along a nearby street they often walked", "Minjun": "Someone who believes first-time experiences stay in memory longest. Going to the same place twice feels like a waste. So for every anniversary, comes up with a date they've never tried. Reads reviews for weeks beforehand, and picks a neighborhood they've never been to or a food they've never had"}, "turns": [{"user": "I like the restaurant I always go to. It can't go wrong.", "user_keywords": [{"keyword": "likes the usual places", "start": 2, "end": 36}], "utterances": [{"speaker": "Taeyun", "text": "I take my partner to the noodle place I've been going to since I was a kid. I'm curious what they'll say when they first see a place I've loved.", "keywords": [{"keyword": "takes their partner to their own regular spot", "start": 2, "end": 56}]}, {"speaker": "Minjun", "text": "I go for food neither of us has tried. Later, when we say ‘the day we first ate that’, that exact day comes back.", "keywords": [{"keyword": "goes out to try new food", "start": 2, "end": 37}]}, {"speaker": "Seungmin", "text": "I go back to the restaurant where the two of us first ate. Sitting there, I remember how awkward that first meal was, and it makes me laugh. Is a familiar restaurant enough for you, or do you want the usual dish too?", "keywords": [{"keyword": "goes back to places with memories", "start": 2, "end": 57}]}]}, {"user": "As for new places, I tend to go once someone else has been and said it's good.", "user_keywords": [{"keyword": "goes once someone else has tried it and said it's good", "start": 29, "end": 77}], "utterances": [{"speaker": "Seungmin", "text": "I do keep a list of places people said were good, but on an anniversary the first thing I think of is the seats we had last time. So when I book, I ask for the seats we always sit in.", "keywords": [{"keyword": "books the usual seats", "start": 148, "end": 182}]}, {"speaker": "Minjun", "text": "Oh, if even the seats were the same, I think I'd mix it up with the last date. When I pick a place, I open the map first and narrow it down to neighborhoods neither of us has been to.", "keywords": [{"keyword": "picks neighborhoods they've never been to", "start": 125, "end": 182}]}, {"speaker": "Taeyun", "text": "Speaking of neighborhoods, that reminds me of the alley behind the noodle place that I used to pass after school. After the meal, I walk that street with my partner, and things come up that we couldn't talk about inside. When you go to a restaurant someone recommended, do you look around the area too?", "keywords": [{"keyword": "walks a familiar street together", "start": 132, "end": 164}]}]}]}, {"axis": "openness", "question": "want", "stances": {"Seungmin": "Someone who feels pressured when an anniversary has to be different from usual. The familiar is the most comfortable and never disappoints. So wants their partner to spend it like any other day, without suggesting something special. Likes it when the partner books the usual restaurant, or picks a gift that's something they always use", "Taeyun": "Someone who feels closer on learning what a partner has liked for a long time. When a place is new to one and familiar to the other, the stories never end. So on an anniversary, wants their partner to take them to a regular spot the partner treasures. Likes it when the partner orders what they always have there, or tells stories about the neighborhood", "Minjun": "Someone who is most excited doing something for the first time together. A place the partner found is more thrilling than one they found themselves. So on an anniversary, wants their partner to come up with a place they'd never have thought of. Likes it when the partner suggests trying a food they've never had, or keeps the destination secret until the day"}, "turns": [{"user": "I'd like my partner to find a new place now and then. I only ever go to the same places.", "user_keywords": [{"keyword": "finds a new place now and then", "start": 23, "end": 52}, {"keyword": "only goes to familiar places", "start": 56, "end": 87}], "utterances": [{"speaker": "Seungmin", "text": "Even on an anniversary, I'd like my partner to order the dishes we usually have. Then I don't have to wonder whether I should pick something fancier today.", "keywords": [{"keyword": "orders the usual dishes", "start": 47, "end": 79}]}, {"speaker": "Taeyun", "text": "I'd like my partner to take me to the place they eat at between classes. I'm curious how they spend their day when we're not together.", "keywords": [{"keyword": "takes their partner to their own regular spot", "start": 23, "end": 71}]}, {"speaker": "Minjun", "text": "I'd like my partner to find a place I'd never have thought of for a date, like a zoo at night. Just imagining what's there is fun already. Would you want the new place to be a restaurant, or is going to do something other than eating fine too?", "keywords": [{"keyword": "finds unexpected date spots", "start": 23, "end": 72}]}]}, {"user": "Every time would be too much. I'd like that only on days like anniversaries.", "user_keywords": [{"keyword": "suggests a new kind of date only on days like anniversaries", "start": 44, "end": 75}], "utterances": [{"speaker": "Taeyun", "text": "If it's only on anniversaries, I look forward even more to what comes after the meal. If we pass their old school on the way, I'd like them to tell me stories from their time in that neighborhood. It's a street I'm seeing for the first time, but for them it's one they walked every day.", "keywords": [{"keyword": "shares memories of the neighborhood", "start": 143, "end": 195}]}, {"speaker": "Minjun", "text": "If it were every time, I'd rather know where we're going, but on an anniversary I'd like them to keep the destination secret until the day. On my way to meet them, it's fun to guess where they're taking me.", "keywords": [{"keyword": "keeps the destination a secret", "start": 97, "end": 138}]}, {"speaker": "Seungmin", "text": "Even on an anniversary, I'm more comfortable knowing what's coming. For a gift too, I'd like them to pick something I always use, like the hand cream I'm about to run out of. Is a new place enough for you, or is it even better if the gift is a surprise too?", "keywords": [{"keyword": "gives something they always use as a gift", "start": 101, "end": 128}]}]}]}]};
+
+const demoServer = (() => {
+  let s = null;
+  const SLOT_KEYS = ["ideal", "self"];
+  const step = () => DEMO.steps[s.step];
+  const has = (slot, axis) => s.preferences[slot].some((pick) => pick.axis === axis);
+
+  function needs() {
+    if (s.status === "active") {
+      const axis = step().axis;
+      const slots = step().question === "mine" ? ["self"] : ["self", "ideal"];
+      return slots.filter((slot) => !has(slot, axis)).map((slot) => ({ axis, slot }));
+    }
+    if (s.status === "finished") {
+      return DEMO.axes.flatMap((axis) =>
+        SLOT_KEYS.filter((slot) => !has(slot, axis.key)).map((slot) => ({ axis: axis.key, slot })));
+    }
+    return [];
+  }
+
+  function view(extra) {
+    const active = s.status === "active";
+    return {
+      status: s.status,
+      axis: active ? step().axis : null,
+      question: active ? step().question : null,
+      phase: s.waiting ? "waiting" : "talking",
+      preferences: { ideal: [...s.preferences.ideal], self: [...s.preferences.self] },
+      answered: s.turn > 0,
+      needs: needs(),
+      utterances: [],
+      user_keywords: [],
+      notice: null,
+      situation: null,
+      debug: {
+        stances: active ? step().stances : {},
+        discuss_turns: s.turn,
+        max_discuss_turns: active ? step().turns.length : 0,
+      },
+      ...extra,
+    };
+  }
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  return {
+    nextLine() {
+      if (!s || s.status !== "active" || s.waiting) return "";
+      return step().turns[s.turn]?.user ?? "";
+    },
+    async call(path, body) {
+      if (path === "/api/meta") {
+        return {
+          axes: DEMO.axes,
+          questions: DEMO.questions,
+          topics: {},
+          default_turns: 2,
+          default_user: "demo",
+        };
+      }
+      if (path === "/api/start") {
+        s = { step: 0, turn: 0, waiting: false, status: "active", preferences: { ideal: [], self: [] }, shown: [] };
+        return view({
+          conversation_id: "demo",
+          personas: DEMO.personas,
+          situation: DEMO.situations[step().axis],
+        });
+      }
+      if (path === "/api/message") {
+        const turn = step().turns[s.turn];
+        if (!turn) throw new Error("The recorded conversation for this question ends here.");
+        await wait(900);
+        s.turn += 1;
+        s.waiting = s.turn >= step().turns.length;
+        const axis = step().axis;
+        for (const keyword of [...turn.user_keywords, ...turn.utterances.flatMap((u) => u.keywords)]) {
+          s.shown.push(`${axis} ${keyword.keyword}`);
+        }
+        return view({ utterances: turn.utterances, user_keywords: turn.user_keywords });
+      }
+      if (path === "/api/preference") {
+        const pick = { keyword: body.keyword, axis: body.axis };
+        const list = s.preferences[body.slot];
+        const at = list.findIndex((held) => held.keyword === pick.keyword && held.axis === pick.axis);
+        if (body.chosen && at < 0 && s.shown.includes(`${pick.axis} ${pick.keyword}`)) list.push(pick);
+        if (!body.chosen && at >= 0) list.splice(at, 1);
+        return view();
+      }
+      if (path === "/api/next") {
+        if (s.turn === 0 || needs().length) throw new Error("You can't move on yet.");
+        const before = step().axis;
+        s.step += 1;
+        s.turn = 0;
+        s.waiting = false;
+        if (s.step >= DEMO.steps.length) {
+          s.status = "finished";
+          return view();
+        }
+        return view({ situation: step().axis !== before ? DEMO.situations[step().axis] : null });
+      }
+      if (path === "/api/confirm") {
+        if (needs().length) throw new Error("Each box needs one keyword before you can confirm.");
+        s.status = "confirmed";
+        return view();
+      }
+      throw new Error("not found");
+    },
+  };
+})();
+
+async function api(path, body) {
+  return demoServer.call(path, body);
+}
+
+let META = null;  // 주제의 이름, 질문과 그 질문의 칸, 개발용 상황, n의 기본값
+const setup = { gender: "male" };
+let chat = null;  // 진행 중인 대화. 첫 화면에서는 null
+
+const SLOTS = [["ideal", "Ideal partner"], ["self", "Me"]];
+
+const slotName = (slot) => SLOTS.find(([key]) => key === slot)[1];
+const otherSlot = (slot) => SLOTS.find(([key]) => key !== slot)[0];
+const axisIndex = (key) => META.axes.findIndex((axis) => axis.key === key);
+const questionIndex = (key) => META.questions.findIndex((question) => question.key === key);
+const samePick = (a, b) => a.keyword === b.keyword && a.axis === b.axis;
+
+/* 받침이 있으면 "은", 없으면 "는" */
+function topicParticle(word) {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return "";
+  return "";
+}
+
+/* ---------- 첫 화면 ---------- */
+
+function chip(label, pressed, onClick) {
+  const button = el("button", "chip", label);
+  button.type = "button";
+  button.setAttribute("aria-pressed", String(pressed));
+  button.onclick = onClick;
+  return button;
+}
+
+function renderSetup() {
+  $("gender").replaceChildren(
+    ...[["male", "Male"], ["female", "Female"]].map(([key, label]) =>
+      chip(label, setup.gender === key, () => { setup.gender = key; renderSetup(); })),
+  );
+  $("start").disabled = false;
+  showSetupHint("");
+}
+
+function showSetupHint(text, bad) {
+  const hint = $("setup-hint");
+  hint.textContent = text;
+  hint.className = bad ? "hint bad" : "hint";
+  hint.hidden = !text;
+}
+
+function buildTopicInputs() {
+  $("turns").value = META.default_turns;
+  $("user").value = META.default_user;
+  $("topics").replaceChildren(...META.axes.flatMap((axis) => {
+    const topic = META.topics[axis.key] || { situation: "", stances: {} };
+    const label = el("label", null, `${axis.name} situation`);
+    label.htmlFor = `situation-${axis.key}`;
+    const situation = el("textarea");
+    situation.id = `situation-${axis.key}`;
+    situation.value = topic.situation;
+    const stances = META.questions.flatMap((question) => {
+      const id = `stances-${axis.key}-${question.key}`;
+      const stancesLabel = el("label", null, `${axis.name} stances: ${question.name} (three lines, in persona order)`);
+      stancesLabel.htmlFor = id;
+      const lines = el("textarea");
+      lines.id = id;
+      lines.rows = 4;
+      lines.value = (topic.stances[question.key] || []).join("\n");
+      return [stancesLabel, lines];
+    });
+    return [label, situation, ...stances];
+  }));
+}
+
+function readTopics() {
+  return Object.fromEntries(META.axes.map((axis) => [axis.key, {
+    situation: $(`situation-${axis.key}`).value,
+    stances: Object.fromEntries(META.questions.map((question) => [
+      question.key,
+      $(`stances-${axis.key}-${question.key}`).value.split("\n").map((line) => line.trim()).filter(Boolean),
+    ])),
+  }]));
+}
+
+async function startConversation() {
+  const button = $("start");
+  button.disabled = true;
+  button.textContent = "Starting…";
+  showSetupHint("");
+  try {
+    const result = await api("/api/start", {
+      gender: setup.gender,
+      user_id: $("user").value,
+      turns: Number($("turns").value),
+      topics: readTopics(),
+    });
+    chat = { id: result.conversation_id, personas: result.personas, busy: false };
+    $("setup").hidden = true;
+    $("chat").hidden = false;
+    $("stream").replaceChildren();
+    setDev(false);
+    showError("");
+    // 페르소나는 대화가 끝날 때까지 같은 사람이라 AI라는 안내는 처음에 한 번만 한다
+    const last = chat.personas[chat.personas.length - 1];
+    addToStream(el("p", "disclosure", `${chat.personas.join(" · ")} are fictional characters played by AI`));
+    applyResponse(result);
+    $("input").focus();
+  } catch (error) {
+    showSetupHint(error.message, true);
+  } finally {
+    button.textContent = "Start the conversation";
+    button.disabled = false;
+  }
+}
+
+/* ---------- 대화 화면 ---------- */
+
+/* 페르소나 동그라미. 누르면 입력창에 @이름을 넣는다 */
+function avatar(name) {
+  const color = Math.max(0, chat.personas.indexOf(name)) % 3;
+  const button = el("button", `avatar p${color}`, name.slice(0, 1));
+  button.type = "button";
+  button.title = `Ask @${name}`;
+  button.setAttribute("aria-label", `Ask ${name}`);
+  button.onclick = () => insertMention(name);
+  return button;
+}
+
+function insertMention(name) {
+  const input = $("input");
+  if (input.disabled) return;
+  const mention = `@${name} `;
+  const at = input.selectionStart ?? input.value.length;
+  input.value = input.value.slice(0, at) + mention + input.value.slice(input.selectionEnd ?? at);
+  input.focus();
+  input.selectionStart = input.selectionEnd = at + mention.length;
+  resizeInput();
+}
+
+function addToStream(node) {
+  const stream = $("stream");
+  stream.append(node);
+  stream.scrollTop = stream.scrollHeight;
+  return node;
+}
+
+/* 주제가 열릴 때: 상황 카드 */
+function addTopicOpening(axisKey, situation) {
+  const card = el("div", "situation");
+  card.append(
+    el("div", "situation-label", `${META.axes[axisIndex(axisKey)].name} · Situation`),
+    el("div", "situation-text", situation),
+  );
+  addToStream(card);
+}
+
+/* 질문이 열릴 때: 사용자가 먼저 답할 질문 */
+function addQuestion(questionKey) {
+  addToStream(el("div", "question", META.questions[questionIndex(questionKey)].name));
+}
+
+function addUtterance(utterance) {
+  const message = el("div", "msg");
+  const body = el("div", "msg-body");
+  const who = el("div", "who");
+  who.append(el("span", null, utterance.speaker), el("span", "ai-badge", "AI"));
+  body.append(who, highlighted(utterance.text, utterance.keywords, currentPlace()));
+  message.append(avatar(utterance.speaker), body);
+  addToStream(message);
+}
+
+/* 지금 그리는 말이 나온 주제와, 그 말의 키워드가 담길 칸(지금 질문의 칸) */
+function currentPlace() {
+  return { axis: chat.axis, slot: META.questions[questionIndex(chat.question)].slot };
+}
+
+/* 키워드가 담긴 칸. 담기지 않았으면 undefined */
+function heldSlot(pick) {
+  return SLOTS.map(([slot]) => slot).find((slot) => chat.preferences[slot].some((held) => samePick(held, pick)));
+}
+
+/* 말을 그리면서 키워드의 원문 조각을 누를 수 있게 칠한다. 겹치는 조각은 앞의 것만 쓴다.
+   버튼이 아니라 span으로 두어야 긴 조각이 줄을 넘어가도 글처럼 이어진다 */
+function highlighted(text, keywords, place) {
+  const bubble = el("div", "bubble");
+  let at = 0;
+  for (const keyword of [...keywords].sort((a, b) => a.start - b.start)) {
+    if (keyword.start < at) continue;
+    bubble.append(text.slice(at, keyword.start));
+    const pick = { keyword: keyword.keyword, axis: place.axis };
+    const span = el("span", "kw", text.slice(keyword.start, keyword.end));
+    span.dataset.keyword = pick.keyword;
+    span.dataset.axis = pick.axis;
+    span.title = `Add to ${slotName(place.slot)}: ${pick.keyword}`;
+    span.tabIndex = 0;
+    span.setAttribute("role", "button");
+    const press = () => {
+      if (span.getAttribute("aria-disabled") === "true") return;
+      // 처음 누르면 그 말이 나온 질문의 칸에 바로 담는다. 담긴 것을 누르면 옮기기와 빼기를 띄운다
+      if (heldSlot(pick)) openPicker(span, pick);
+      else setPreference(place.slot, pick, true);
+    };
+    span.onclick = press;
+    span.onkeydown = (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        press();
+      }
+    };
+    bubble.append(span);
+    at = keyword.end;
+  }
+  bubble.append(text.slice(at));
+  return bubble;
+}
+
+function addUserMessage(text) {
+  const message = el("div", "msg user pending");
+  message.append(el("div", "bubble", text));
+  return addToStream(message);
+}
+
+/* 담긴 키워드를 누르면 그 아래에 다른 칸으로 옮기기와 빼기 버튼을 띄운다 */
+function openPicker(anchor, pick) {
+  closePicker();
+  const from = heldSlot(pick);
+  if (!from) return;
+  const to = otherSlot(from);
+  const picker = el("div", "picker");
+  picker.id = "picker";
+  picker.setAttribute("role", "menu");
+  const actions = [
+    [`Move to ${slotName(to)}`, () => movePreference(from, to, pick)],
+    [`Remove from ${slotName(from)}`, () => setPreference(from, pick, false)],
+  ];
+  for (const [label, act] of actions) {
+    const button = el("button", "chip", label);
+    button.type = "button";
+    button.setAttribute("role", "menuitem");
+    button.onclick = () => {
+      closePicker();
+      act();
+    };
+    picker.append(button);
+  }
+  picker.onkeydown = (event) => {
+    if (event.key === "Escape") {
+      closePicker();
+      anchor.focus();
+    }
+  };
+  document.body.append(picker);
+  const rect = anchor.getBoundingClientRect();
+  const left = Math.min(Math.max(8, rect.left), innerWidth - picker.offsetWidth - 8);
+  const below = rect.bottom + 6 + picker.offsetHeight <= innerHeight;
+  picker.style.left = `${left}px`;
+  picker.style.top = `${below ? rect.bottom + 6 : rect.top - 6 - picker.offsetHeight}px`;
+  picker.firstChild.focus();
+}
+
+function closePicker() {
+  $("picker")?.remove();
+}
+
+document.addEventListener("pointerdown", (event) => {
+  if (!event.target.closest("#picker, .kw, .picked")) closePicker();
+  if (!event.target.closest("#dev, #dev-toggle")) setDev(false);
+});
+
+function addNotice(text) {
+  const notice = el("div", "notice");
+  notice.append(el("div", "label", "Service notice"), el("div", null, text));
+  addToStream(notice);
+}
+
+/* 이벤트 하나의 응답을 화면에 반영한다 */
+function applyResponse(response) {
+  const wasWaiting = chat.phase === "waiting";
+  const previous = chat.status;
+  const opened = response.status === "active"
+    && (response.axis !== chat.axis || response.question !== chat.question);
+  // 말은 앞의 질문에서 나온 것이므로 질문을 바꾸기 전에 그린다
+  response.utterances.forEach(addUtterance);
+  if (response.notice) addNotice(response.notice.text);
+  Object.assign(chat, {
+    status: response.status,
+    axis: response.axis,
+    question: response.question,
+    phase: response.phase,
+    preferences: response.preferences,
+    answered: response.answered,
+    needs: response.needs,
+    stances: response.debug.stances,
+    turns: response.debug.discuss_turns,
+    maxTurns: response.debug.max_discuss_turns,
+  });
+  if (chat.status === "active" && chat.phase === "waiting" && !wasWaiting) {
+    addToStream(el("div", "divider", "The recording for this question ends here"));
+  }
+  if (response.situation) addTopicOpening(response.axis, response.situation);
+  if (opened) addQuestion(response.question);
+  if (chat.status === "finished" && previous !== "finished") {
+    addToStream(el("div", "divider", "The conversation is over. Check the keywords you added and confirm them"));
+  }
+  if (chat.status === "confirmed") addToStream(el("div", "divider", "Confirmed. Your keywords are saved"));
+  if (chat.status === "halted") addToStream(el("div", "divider", "The conversation was stopped"));
+  renderChat();
+}
+
+function renderChat() {
+  const active = chat.status === "active";
+  const waiting = active && chat.phase === "waiting";
+  const index = axisIndex(chat.axis);
+  const lastAxis = index === META.axes.length - 1;
+  const lastQuestion = questionIndex(chat.question) === META.questions.length - 1;
+
+  $("progress").textContent = index < 0
+    ? (chat.status === "halted" ? "Stopped" : "Done")
+    : `${META.axes[index].name} ${index + 1} / ${META.axes.length}`;
+  renderPrefs();
+  renderDev();
+
+  // 질문의 턴을 다 쓰면 입력창 자리에 "다음으로" 버튼을 크게 둔다
+  const input = $("input");
+  input.disabled = !active || waiting;
+  input.placeholder = chat.answered ? "Share your thoughts · ask with @name" : "Share your thoughts first";
+  $("composer-row").hidden = !active || waiting;
+  $("send").disabled = input.disabled || chat.busy;
+
+  // "다음으로"는 질문에 답한 뒤에 나오고, 이 주제의 키워드를 칸마다 하나 담아야 눌린다.
+  // 대화가 끝나면 확정 버튼이 나오고, 주제마다 두 칸에 키워드가 하나씩 있어야 눌린다
+  const finished = chat.status === "finished";
+  const canNext = active && chat.answered;
+  const blocked = (canNext || finished) && chat.needs.length > 0;
+  const nextLabel = !lastQuestion ? "Next question" : lastAxis ? "Finish" : "Next topic";
+  const hint = $("next-hint");
+  hint.hidden = !blocked;
+  if (!blocked) {
+    hint.textContent = "";
+  } else if (finished) {
+    const places = chat.needs.map((need) => `${slotName(need.slot)} for ${META.axes[axisIndex(need.axis)].name}`);
+    hint.textContent = `Add one keyword to ${places.join(", ")} to confirm`;
+  } else {
+    const slots = chat.needs.map((need) => slotName(need.slot));
+    hint.textContent = `Add one keyword from this topic to ${slots.join(" and ")} to move on`;
+  }
+  const confirmButton = $("confirm");
+  confirmButton.hidden = !finished;
+  confirmButton.disabled = chat.busy || blocked;
+  const link = $("next-link");
+  link.hidden = !canNext || waiting;
+  link.disabled = chat.busy || blocked;
+  link.textContent = `${nextLabel} ›`;
+  const big = $("next-big");
+  big.hidden = !waiting;
+  big.disabled = chat.busy || blocked;
+  big.textContent = nextLabel;
+}
+
+function renderPrefs() {
+  // 끝난 대화는 확정하기 전까지 고칠 수 있다. 위기로 멈췄거나 확정한 대화는 막는다
+  const editable = chat.status === "active" || chat.status === "finished";
+  for (const [slot] of SLOTS) {
+    const items = chat.preferences[slot].map((pick) => {
+      const chip = el("span", "picked");
+      // 키워드를 누르면 다른 칸으로 옮기기와 빼기가 뜬다
+      const label = el("span", null, pick.keyword);
+      label.title = "Move · Remove";
+      label.onclick = () => { if (editable) openPicker(chip, pick); };
+      const remove = el("button", null, "×");
+      remove.type = "button";
+      remove.disabled = !editable;
+      remove.setAttribute("aria-label", `Remove ${pick.keyword}`);
+      remove.onclick = () => setPreference(slot, pick, false);
+      chip.append(label, remove);
+      return chip;
+    });
+    const empty = el("span", "slot-empty", "Tap a keyword in the conversation to add it");
+    $(`slot-${slot}`).replaceChildren(...(items.length ? items : [empty]));
+    $(`count-${slot}`).textContent = String(items.length);
+  }
+
+  // 어느 칸에든 담긴 키워드는 담은 색으로 칠한다
+  for (const span of document.querySelectorAll(".kw")) {
+    const held = heldSlot({ keyword: span.dataset.keyword, axis: span.dataset.axis });
+    span.setAttribute("aria-pressed", String(Boolean(held)));
+    span.setAttribute("aria-disabled", String(!editable));
+  }
+  if (!editable) closePicker();
+}
+
+function renderDev() {
+  $("dev-summary").textContent = `Dev · Stances for this question · Turn ${chat.turns ?? 0}/${chat.maxTurns}`;
+  $("dev-body").replaceChildren(...Object.entries(chat.stances).map(([name, stance]) => {
+    const tr = el("tr");
+    tr.append(el("th", null, name), el("td", null, stance));
+    return tr;
+  }));
+}
+
+function setDev(open) {
+  $("dev").hidden = !open;
+  $("dev-toggle").setAttribute("aria-expanded", String(open));
+}
+
+function showError(text) {
+  $("error").textContent = text;
+  $("error").hidden = !text;
+}
+
+function setBusy(busy) {
+  chat.busy = busy;
+  $("typing")?.remove();
+  if (busy) {
+    const typing = el("div", "msg");
+    typing.id = "typing";
+    const dots = el("div", "bubble dots");
+    dots.setAttribute("aria-label", "Preparing a reply");
+    dots.append(el("span"), el("span"), el("span"));
+    typing.append(el("span", "avatar-spacer"), dots);
+    addToStream(typing);
+  }
+  renderChat();
+}
+
+async function sendMessage() {
+  const input = $("input");
+  const text = input.value.trim();
+  if (!text || chat.busy || input.disabled) return;
+  const conversation = chat;
+  const place = currentPlace();
+  const bubble = addUserMessage(text);
+  input.value = "";
+  resizeInput();
+  showError("");
+  setBusy(true);
+  try {
+    const response = await api("/api/message", { conversation_id: conversation.id, text });
+    if (chat !== conversation) return;
+    bubble.classList.remove("pending");
+    // 사용자 말의 키워드는 페르소나의 답과 함께 온다. 말풍선을 키워드를 칠한 것으로 바꾼다
+    bubble.replaceChildren(highlighted(text, response.user_keywords, place));
+    setBusy(false);
+    applyResponse(response);
+  } catch (error) {
+    if (chat !== conversation) return;
+    // 상태는 그대로이므로 보낸 말을 입력창에 되돌려 다시 보낼 수 있게 한다
+    bubble.remove();
+    input.value = text;
+    resizeInput();
+    setBusy(false);
+    showError(error.message);
+  }
+  if (!input.disabled) input.focus();
+}
+
+/* "다음으로"와 확정. 둘 다 받은 응답을 그대로 화면에 반영한다 */
+async function advance(path) {
+  if (chat.busy) return;
+  const conversation = chat;
+  showError("");
+  setBusy(true);
+  try {
+    const response = await api(path, { conversation_id: conversation.id });
+    if (chat !== conversation) return;
+    setBusy(false);
+    applyResponse(response);
+  } catch (error) {
+    if (chat !== conversation) return;
+    setBusy(false);
+    showError(error.message);
+  }
+  if (!$("input").disabled) $("input").focus();
+}
+
+async function setPreference(slot, pick, chosen) {
+  const conversation = chat;
+  showError("");
+  try {
+    const response = await api("/api/preference", { conversation_id: conversation.id, slot, ...pick, chosen });
+    if (chat !== conversation) return;
+    chat.preferences = response.preferences;
+    chat.needs = response.needs;
+  } catch (error) {
+    if (chat !== conversation) return;
+    showError(error.message);
+  }
+  renderChat();
+}
+
+async function movePreference(from, to, pick) {
+  await setPreference(from, pick, false);
+  await setPreference(to, pick, true);
+}
+
+/* ---------- 연결 ---------- */
+
+function resizeInput() {
+  const input = $("input");
+  input.style.height = "auto";
+  input.style.height = `${input.scrollHeight}px`;
+}
+
+$("start").onclick = startConversation;
+$("send").onclick = sendMessage;
+$("next-link").onclick = () => advance("/api/next");
+$("next-big").onclick = () => advance("/api/next");
+$("confirm").onclick = () => advance("/api/confirm");
+$("dev-toggle").onclick = () => setDev($("dev").hidden);
+$("input").oninput = resizeInput;
+$("input").onkeydown = (event) => {
+  // 한글을 조합하는 중의 Enter는 글자를 확정하는 것이라 보내지 않는다
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    sendMessage();
+  }
+};
+$("stream").addEventListener("scroll", closePicker);
+$("restart").onclick = () => {
+  const unsaved = chat.status === "active" || chat.status === "finished";
+  if (unsaved && !confirm("Go back to the first screen? This conversation will be lost.")) return;
+  closePicker();
+  chat = null;  // 기다리던 응답이 뒤늦게 와도 버린다
+  $("chat").hidden = true;
+  $("setup").hidden = false;
+  renderSetup();
+};
+
+(async () => {
+  try {
+    META = await api("/api/meta");
+  } catch (error) {
+    showSetupHint(error.message, true);
+    return;
+  }
+  buildTopicInputs();
+  renderSetup();
+})();
+</script>
+
+<script>
+"use strict";
+/* 데모: 사용자의 답은 미리 적어 둔 대사다. 입력창에 다음 대사를 채워 두고 고치지 못하게 한다 */
+const renderChatOriginal = renderChat;
+renderChat = function () {
+  renderChatOriginal();
+  const input = $("input");
+  input.readOnly = true;
+  if (!chat.busy) {
+    input.value = demoServer.nextLine();
+    resizeInput();
+  }
+};
+insertMention = function () {};
+</script>
+</body>
+</html>
