@@ -62,7 +62,7 @@ export function PostArticle({
 
       {post.paper && !paperIsTitle && <PaperCard paper={post.paper} />}
 
-      <Mdx source={version.body} />
+      <Mdx source={version.body} toc={version.lang} />
 
       {(newer || older) && (
         <nav aria-label="More posts" className="mt-16 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">

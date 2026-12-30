@@ -38,7 +38,7 @@ export function ProjectArticle({ project: p, version }: { project: Project; vers
         )}
       </header>
 
-      <Mdx source={version.body} />
+      <Mdx source={version.body} toc={version.lang} />
     </article>
   );
 }
