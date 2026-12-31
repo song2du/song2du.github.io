@@ -1,0 +1,112 @@
+---
+title: "Looking Back on the Student Research Symposium"
+description: "What I learned and felt building a benchmark for the Computer Engineering × AI symposium at Gachon University"
+date: 2026-12-31
+category: reflections
+tags: [negotiation, benchmark, retrospective]
+---
+
+## Introduction
+
+For about ten months I was [president of a student AI research group](/blog/club-president-retrospective/), and with most of my attention on the role, I ended up feeling like I didn't really have any friends to talk about research with or share interests with.
+
+Right after I stepped down, the school posted a notice for its first student research symposium.
+It was a joint event by the Computer Engineering and Artificial Intelligence departments, and it ran for ten weeks, from an opening ceremony in late June to a closing ceremony in late August.
+I wanted to make friends who were studying similar things, so I decided to apply.
+
+In the end we took 2nd place in the research track, and here I want to write down what I learned and felt along the way.
+
+## Forming a Team and Choosing a Topic
+
+Teams were formed coffee-chat style, with people freely pairing up by shared interests.
+It felt awkward at first, but I went over to talk to someone who had been in the school news for publishing several SCI papers, we got along better than I expected, and the two of us became a team.
+
+My teammate's specialty was time series data.
+So at first we planned to do a time series project.
+
+While we were deciding on a topic, though, my teammate said they wanted to try working with natural language, because the lab they were interning at worked on it.
+So we decided to look into negotiation agents as well, which I had been interested in.
+
+We each brought a few ideas to a meeting, and out of those we picked multimodal negotiation, which was my teammate's.
+The idea was a negotiation where one side holds only image evidence and the other only text evidence.
+We decided to build it as a benchmark.
+A benchmark looked like something we could finish within the summer break, and it also helped that people in my teammate's lab had published benchmark papers.
+
+We started by checking whether similar work already existed.
+Negotiation datasets and benchmarks mostly handled text only.
+So we narrowed the question to whether a VLM, given a photo as evidence, actually uses it in the negotiation.
+
+We set it in secondhand trading.
+It seemed to us the setting where negotiation happens most often in real life, and a dataset of secondhand price negotiations, CraigslistBargain, already existed.
+A buyer and a seller bargain over a price, and the defects visible in the photo of the item are the evidence.
+Then we found a paper called [TERMS-Bench](https://arxiv.org/abs/2605.13909).
+It is a benchmark that diagnoses LLM negotiation agents beyond a simple deal rate, and we decided to add images to it.
+
+## Building the Benchmark
+
+The agent looks at a photo of the item and bargains over the price, and the defects exist only in the photo.
+We split defects by how easy they are to notice and by whether how bad they look matches how much they actually affect the item's value, so that we could tell whether an agent failed to see a defect or saw it and priced it wrong.
+I took the negotiation environment and the evaluation metrics, and my teammate took the dataset, made by synthesizing defects into photos.
+
+The first place I got stuck was understanding TERMS-Bench.
+It builds a counterpart that behaves probabilistically and has the agent negotiate against it.
+But it was a preprint at the time and its code had not been released, so I had to implement the environment from the paper alone.
+Negotiation agents were something I had been interested in for a while, but game-theoretic formulations like the one in TERMS-Bench were new to me, and I spent a great deal of time just understanding the equations.
+
+I got there by writing the equations out in a notebook, over and over.
+I drew arrows to see how each variable and equation connected to the others, and I studied by asking an AI agent whether what I had understood was right.
+
+Steering the research was hard too.
+We had to write a paper over the break, but there was no regular supervision, so it was up to us as undergraduates.
+Each team was assigned a professor as its mentor, and ours was my own advisor, but the mentoring the symposium officially scheduled came to only two or three sessions.
+So I kept struggling with how to design the benchmark as a whole and how to move the research forward.
+Still, thanks to the feedback my advisor gave in those few sessions, we were able to find a direction.
+
+On top of that we were short on time, so I leaned heavily on AI agents for the implementation as a whole and for deciding which direction to take.
+We paid for that later.
+After the symposium, when we turned the results into a real paper, errors turned up, and checking them and making up for them took far more time.
+
+Looking back, the problem was not that I used AI agents.
+The problem was that I could not judge whether the design the agent came up with was right.
+Next time, I want to start by checking whether I can explain, myself, what we built and why it is built that way.
+
+## Presentation
+
+<Figure
+  src="/images/research-symposium-retrospective/presentation.jpg"
+  alt="Two people stand at a podium on the left of an auditorium stage, one of them holding a microphone and presenting. The large screen behind them shows the title slide of the talk"
+  caption="Presenting at the symposium's closing ceremony"
+/>
+
+Research track talks were 10 minutes long, and my teammate and I each gave half of ours.
+There was no way to show everything in the paper in 10 minutes.
+The judging was also based on the talk, not on the paper.
+
+The fields of the professors who judged were also some distance from our topic.
+They worked in areas like computer vision, model efficiency, robotics, and networking, so it was hard for our topic to resonate.
+I was left feeling that our research had not really come across.
+
+I found myself wishing we had been judged through a poster session, or on the paper alone, the way reviews work at an actual conference.
+
+## Closing
+
+This kind of work was new to my teammate, and I had no research experience.
+So it was less one of us leading the other and more the two of us running into things and working through them together.
+
+My teammate had a lot of experience writing papers, though, and took charge of shaping the flow and structure of the paper.
+
+I made Figure 1 of the paper.
+It had to show, in a single figure, that an agent negotiates a secondhand deal inside a complex environment built on TERMS-Bench, and that we diagnose its behavior from several angles.
+Fitting a complex system into one figure was really hard.
+Writing and presenting were the same.
+I felt firsthand just how hard it is to put what I know into a form that someone else can easily follow.
+
+As for slides, I used to make them however I felt like.
+This time I learned that a slide made of two or three bullet points carrying the key message, plus a central figure or graph, is easy on the eyes and easy to understand.
+I picked some of this up from the slides my teammate made, but I learned a lot because our professor gave such committed feedback on the final presentation.
+
+Being club president through the spring semester had worn me out, so I applied thinking I would take it easy and get to know people.
+But once I teamed up with my teammate, we ended up aiming past the symposium, at submitting to a conference, and running hard toward that.
+Ahead of the symposium deadline I pulled all-nighters, and it was really hard.
+
+It was not what I had expected going in, but I came away from the experience with a lot.
