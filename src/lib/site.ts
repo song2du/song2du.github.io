@@ -43,6 +43,7 @@ export const site = {
     {
       date: "2026-08",
       text: "Won 2nd place (research track) at the Computer Engineering × AI Student Research Symposium, Gachon University.",
+      href: "/blog/research-symposium-retrospective/",
     },
     {
       date: "2026-06",
